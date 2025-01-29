@@ -1,0 +1,40 @@
+PROCEDIMETOS:
+	-Atualizar Cliente;
+	-Atualizar Admin;
+	-Atualizar Estado encomenda;
+	-Atualizar Estado pedido;
+	-Alterar password;
+	-Inserir encomenda: falta adicionar o admin que fez a encomenda e mudar o estado de encomenda 
+	para "Pendente" ou "Aguarda Stock" se não haver, depois disso quando o estado ficar "Enviado" 
+	criar outro procedimento para gerar a fatura;
+	-Quando a quantidade_disponivel = 0, o que fica em falta vai para o quantidade_reservada.
+	-Para a encomenda ficar com o estado "Enviado" a quantidade_reservada tem de estar a 0 para essa 
+	encomenda (isso é feito atraves dos pedidos do admin ao fornecedor)
+
+FUNÇÕES:
+	-Calcular custo total encomenda;
+	-Calcular custo total pedido;
+	-Fazer encomenda;
+	-Fazer pedido;
+	-Gerar fatura;
+
+VIEWS:
+	-Consulta dos detalhes de uma encomenda; (faisca)
+	-Consulta das encomendas de um Cliente; (faisca)
+	-Consulta dos detalhes de um pedido; (rafael)
+	-Consulta dos pedidos dos admins; (rafael)
+
+TRIGGERS:
+	-Ativar função custo total encomenda;
+	-Ativar função custo total pedido;
+	-Ativar função fazer encomenda;
+	-Ativar função fazer pedido;
+	-Ativar função gerar fatura;
+
+Objetivos entrega 13/01/2024:
+1º-> Fazer encomenda;
+2º-> Caso não haja stock (estado "Aguarda stock"), fazer pedido para repor;
+3º-> Caso haja, concluir encomenda (estado "Enviado") e gerar fatura;
+4º-> Fazer consulta total da encomenda (dados do cliente, dados da empresa, produtos e dados dos pordutos comprados e fatura)
+para o cliente e disponibilizar a fatura gerada;
+
