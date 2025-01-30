@@ -12,6 +12,7 @@ from core.models import Cliente, Administrador  # Importa os teus modelos
 from django.contrib.auth.hashers import check_password, make_password  # Para verificar senha
 from django.contrib import messages
 from django.utils import timezone
+from django.db import connection
 
 # Create your views here.
 
@@ -87,4 +88,21 @@ def logout_view(request):
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
 
 def criar_conta(request):
-    return render(request, 'criar_conta.html')
+    if request.method == "POST":
+        nome = request.POST.get("nome")
+        email = request.POST.get("email")
+        password = request.POST.get("password")
+        telefone = request.POST.get("telefone")
+        nif = request.POST.get("nif")
+        endereco = request.POST.get("endereco")
+
+        password = make_password(password)  # Encripta a senha antes de inserir
+
+        with connection.cursor() as cursor:
+            '''cursor.callproc("p_criar_cliente", [nome, email, password, telefone, nif, endereco])'''
+            cursor.execute("CALL p_criar_cliente(%s, %s, %s, %s, %s, %s)", [nome, email, password, telefone, nif, endereco])
+
+
+        return redirect("login")  # Redireciona para a página de login após o sucesso
+
+    return render(request, "core/criar_conta.html")
