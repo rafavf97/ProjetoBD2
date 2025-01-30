@@ -1,14 +1,17 @@
 from django.http import JsonResponse
 from core.services import get_all_fornecedores
+from core.models import Cliente, Administrador
 from .models import Produto
 from bson import ObjectId
 from django.shortcuts import render
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from core.models import Cliente, Administrador  # Importa os teus modelos
-from django.contrib.auth.hashers import check_password  # Para verificar senha
+from django.contrib.auth.hashers import check_password, make_password  # Para verificar senha
+from django.contrib import messages
+from django.utils import timezone
 
 # Create your views here.
 
@@ -33,68 +36,6 @@ def listar_produtos(request):
     produtos = Produto.objects.all().values()
     return JsonResponse(list(produtos), safe=False)
 
-'''def login_view(request):
-    if request.method == "POST":
-        email = request.POST["email"]
-        password = request.POST["password"]
-        user = authenticate(request, username=email, password=password)
-        
-        if user is not None:
-            login(request, user)
-            return HttpResponseRedirect("/")  # Redireciona para a página inicial após login
-        else:
-            return render(request, "login.html", {"error": "Credenciais inválidas."})
-
-    return render(request, "core/login.html")'''
-
-
-'''def login_view(request):
-    if request.method == "POST":
-        email = request.POST["email"]
-        password = request.POST["password"]
-        
-        user = authenticate(request, username=email, password=password)  # Verifica se o utilizador existe
-        
-        if user is not None:
-            login(request, user)
-
-            # Verifica se o utilizador é admin ou cliente
-            if Administrador.objects.filter(email=email).exists():
-                return redirect("admin_dashboard")  # Nome da URL da página do admin
-            elif Cliente.objects.filter(email=email).exists():
-                return redirect("cliente_dashboard")  # Nome da URL da página do cliente
-            else:
-                return redirect("home")  # Caso não seja nenhum dos dois
-            
-        else:
-            return render(request, "core/login.html", {"error": "Credenciais inválidas!"})
-    
-    return render(request, "core/login.html")'''
-
-
-
-
-
-'''def login_view(request):
-    if request.method == "POST":
-        email = request.POST["email"]
-        password = request.POST["password"]
-
-        # Verificar se é Administrador
-        admin = Administrador.objects.filter(email=email).first()
-        if admin and check_password(password, admin.password):
-            login(request, admin)
-            return redirect("admin_dashboard")
-
-        # Verificar se é Cliente
-        cliente = Cliente.objects.filter(email=email).first()
-        if cliente and check_password(password, cliente.password):
-            login(request, cliente)
-            return redirect("cliente_dashboard")
-
-        return render(request, "core/login.html", {"error": "Credenciais inválidas!"})
-
-    return render(request, "core/login.html")'''
 
 def login_view(request):
     if request.method == "POST":
@@ -109,8 +50,10 @@ def login_view(request):
             print("🔹 Administrador encontrado:", admin.nome)
             if check_password(password, admin.password):
                 print("✅ Senha correta!")
-                login(request, admin)
-                return redirect("admin_dashboard")
+                admin.last_login = timezone.now()  # Atualiza o campo last_login
+                admin.save()  # Salva as alterações
+                login(request, admin)  # Realiza o login do administrador
+                return redirect("admin_dashboard")  # Redireciona para o dashboard do administrador
             else:
                 print("❌ Senha incorreta para admin!")
 
@@ -120,19 +63,25 @@ def login_view(request):
             print("🔹 Cliente encontrado:", cliente.nome)
             if check_password(password, cliente.password):
                 print("✅ Senha correta!")
-                login(request, cliente)
-                return redirect("cliente_dashboard")
+                cliente.last_login = timezone.now()  # Atualiza o campo last_login
+                cliente.save()  # Salva as alterações
+                login(request, cliente)  # Realiza o login do cliente
+                return redirect("cliente_dashboard")  # Redireciona para o dashboard do cliente
             else:
                 print("❌ Senha incorreta para cliente!")
 
+        # Caso não seja encontrado nem administrador nem cliente
         print("🚨 Credenciais inválidas!")
         return render(request, "core/login.html", {"error": "Credenciais inválidas!"})
 
     return render(request, "core/login.html")
-
 
 def admin_dashboard(request):
     return render(request, "core/admin_dashboard.html")
 
 def cliente_dashboard(request):
     return render(request, "core/cliente_dashboard.html")
+
+def logout_view(request):
+    logout(request)  # Isso fará o logout do usuário
+    return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
