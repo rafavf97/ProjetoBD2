@@ -109,3 +109,24 @@ def criar_conta(request):
         return redirect("login")  # Redireciona para login após sucesso
 
     return render(request, "core/criar_conta.html")
+
+def recuperar_senha(request):
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        nova_senha = request.POST.get('nova_senha')
+        confirmar_senha = request.POST.get('confirmar_senha')
+
+        if nova_senha != confirmar_senha:
+            messages.error(request, "As senhas não coincidem.")
+            return render(request, 'core/recuperar_senha.html')
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT f_alterar_senha(%s, %s)", [email, nova_senha])
+            messages.success(request, "Senha alterada com sucesso! Faça login com a nova senha.")
+            '''return redirect('login')'''
+        except Exception as e:
+            messages.error(request, f"Erro: {e}")
+            return render(request, 'core/recuperar_senha.html')
+
+    return render(request, 'core/recuperar_senha.html')
