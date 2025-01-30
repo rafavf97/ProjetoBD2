@@ -11,7 +11,7 @@ from django.contrib.auth.hashers import make_password
 class Cliente(models.Model):
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    password = models.CharField(max_length=255)  
+    password = models.CharField(max_length=255)  # Armazenando senha em texto simples
     telefone = models.IntegerField()
     nif = models.IntegerField()
     endereco = models.CharField(max_length=200)
@@ -21,23 +21,11 @@ class Cliente(models.Model):
         db_table = 'core_cliente'
 
     def save(self, *args, **kwargs):
-        # Antes de salvar, verifica se a senha foi modificada e encripta
-        if self.password and not self.password.startswith('$'):  # Verifica se não está criptografada
-            self.password = make_password(self.password)
+        # Não estamos encriptando a senha
         super().save(*args, **kwargs)  # Chama o método save original
-
-
 
     def __str__(self):
         return self.nome
-    
-    def set_password(self, raw_password):
-        """Define a senha criptografada"""
-        self.password = make_password(raw_password)
-
-    def check_password(self, raw_password):
-        """Verifica se a senha digitada está correta"""
-        return check_password(raw_password, self.password)
 
 class AdministradorManager(UserManager):
     def create_user(self, email, password=None, **extra_fields):

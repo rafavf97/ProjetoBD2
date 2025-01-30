@@ -49,7 +49,7 @@ def login_view(request):
         admin = Administrador.objects.filter(email=email).first()
         if admin:
             print("🔹 Administrador encontrado:", admin.nome)
-            if check_password(password, admin.password):
+            if password == admin.password:  # Comparação direta de senhas em texto simples
                 print("✅ Senha correta!")
                 admin.last_login = timezone.now()  # Atualiza o campo last_login
                 admin.save()  # Salva as alterações
@@ -62,7 +62,7 @@ def login_view(request):
         cliente = Cliente.objects.filter(email=email).first()
         if cliente:
             print("🔹 Cliente encontrado:", cliente.nome)
-            if check_password(password, cliente.password):
+            if password == cliente.password:  # Comparação direta de senhas em texto simples
                 print("✅ Senha correta!")
                 cliente.last_login = timezone.now()  # Atualiza o campo last_login
                 cliente.save()  # Salva as alterações
