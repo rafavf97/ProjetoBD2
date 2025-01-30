@@ -37,6 +37,47 @@ def listar_produtos(request):
     return JsonResponse(list(produtos), safe=False)
 
 
+'''def login_view(request):
+    if request.method == "POST":
+        email = request.POST["email"]
+        password = request.POST["password"]
+
+        print(f"📌 Tentando login com: {email}")
+
+        # 🔹 Verificar se é Administrador
+        admin = Administrador.objects.filter(email=email).first()
+        if admin:
+            print("🔹 Administrador encontrado:", admin.nome)
+            print("🔍 Senha armazenada (hash):", admin.password)  # Depuração
+            if check_password(password, admin.password):
+                print("✅ Senha correta para admin!")
+                admin.last_login = timezone.now()  # Atualiza o campo last_login
+                admin.save()
+                login(request, admin)
+                return redirect("admin_dashboard")
+            else:
+                print("❌ Senha incorreta para admin!")
+
+        # 🔹 Verificar se é Cliente
+        cliente = Cliente.objects.filter(email=email).first()
+        if cliente:
+            print("🔹 Cliente encontrado:", cliente.nome)
+            print("🔍 Senha armazenada (hash):", cliente.password)  # Depuração
+            if check_password(password, cliente.password):
+                print("✅ Senha correta para cliente!")
+                cliente.last_login = timezone.now()  # Atualiza o campo last_login
+                cliente.save()
+                login(request, cliente)
+                return redirect("cliente_dashboard")
+            else:
+                print("❌ Senha incorreta para cliente!")
+
+        # 🔹 Caso não seja encontrado nem administrador nem cliente
+        print("🚨 Credenciais inválidas!")
+        return render(request, "core/login.html", {"error": "Email ou senha incorretos!"})
+
+    return render(request, "core/login.html")'''
+
 def login_view(request):
     if request.method == "POST":
         email = request.POST["email"]
@@ -48,7 +89,7 @@ def login_view(request):
         admin = Administrador.objects.filter(email=email).first()
         if admin:
             print("🔹 Administrador encontrado:", admin.nome)
-            if check_password(password, admin.password):
+            if password == admin.password:  # Comparação direta de senhas em texto simples
                 print("✅ Senha correta!")
                 admin.last_login = timezone.now()  # Atualiza o campo last_login
                 admin.save()  # Salva as alterações
@@ -61,7 +102,7 @@ def login_view(request):
         cliente = Cliente.objects.filter(email=email).first()
         if cliente:
             print("🔹 Cliente encontrado:", cliente.nome)
-            if check_password(password, cliente.password):
+            if password == cliente.password:  # Comparação direta de senhas em texto simples
                 print("✅ Senha correta!")
                 cliente.last_login = timezone.now()  # Atualiza o campo last_login
                 cliente.save()  # Salva as alterações
@@ -85,3 +126,27 @@ def cliente_dashboard(request):
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
+<<<<<<< Updated upstream
+=======
+
+def criar_conta(request):
+    if request.method == "POST":
+        nome = request.POST.get("nome")
+        email = request.POST.get("email")
+        password = request.POST.get("password")
+        telefone = request.POST.get("telefone")
+        nif = request.POST.get("nif")
+        endereco = request.POST.get("endereco")
+
+        print(f"🔍 Senha recebida: {password}")  # Verificar se a senha está vindo corretamente
+
+        if not password:  # Se a senha estiver vazia, mostrar erro
+            return render(request, "core/criar_conta.html", {"error": "A senha não pode estar vazia!"})
+
+        with connection.cursor() as cursor:
+            cursor.execute("CALL p_criar_cliente(%s, %s, %s, %s, %s, %s)", [nome, email, password, telefone, nif, endereco])
+
+        return redirect("login")  # Redireciona para login após sucesso
+
+    return render(request, "core/criar_conta.html")
+>>>>>>> Stashed changes
