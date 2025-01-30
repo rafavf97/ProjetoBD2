@@ -12,6 +12,7 @@ from core.models import Cliente, Administrador  # Importa os teus modelos
 from django.contrib.auth.hashers import check_password, make_password  # Para verificar senha
 from django.contrib import messages
 from django.utils import timezone
+from django.db import connection
 
 # Create your views here.
 
@@ -36,47 +37,6 @@ def listar_produtos(request):
     produtos = Produto.objects.all().values()
     return JsonResponse(list(produtos), safe=False)
 
-
-'''def login_view(request):
-    if request.method == "POST":
-        email = request.POST["email"]
-        password = request.POST["password"]
-
-        print(f"📌 Tentando login com: {email}")
-
-        # 🔹 Verificar se é Administrador
-        admin = Administrador.objects.filter(email=email).first()
-        if admin:
-            print("🔹 Administrador encontrado:", admin.nome)
-            print("🔍 Senha armazenada (hash):", admin.password)  # Depuração
-            if check_password(password, admin.password):
-                print("✅ Senha correta para admin!")
-                admin.last_login = timezone.now()  # Atualiza o campo last_login
-                admin.save()
-                login(request, admin)
-                return redirect("admin_dashboard")
-            else:
-                print("❌ Senha incorreta para admin!")
-
-        # 🔹 Verificar se é Cliente
-        cliente = Cliente.objects.filter(email=email).first()
-        if cliente:
-            print("🔹 Cliente encontrado:", cliente.nome)
-            print("🔍 Senha armazenada (hash):", cliente.password)  # Depuração
-            if check_password(password, cliente.password):
-                print("✅ Senha correta para cliente!")
-                cliente.last_login = timezone.now()  # Atualiza o campo last_login
-                cliente.save()
-                login(request, cliente)
-                return redirect("cliente_dashboard")
-            else:
-                print("❌ Senha incorreta para cliente!")
-
-        # 🔹 Caso não seja encontrado nem administrador nem cliente
-        print("🚨 Credenciais inválidas!")
-        return render(request, "core/login.html", {"error": "Email ou senha incorretos!"})
-
-    return render(request, "core/login.html")'''
 
 def login_view(request):
     if request.method == "POST":
@@ -126,8 +86,6 @@ def cliente_dashboard(request):
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
-<<<<<<< Updated upstream
-=======
 
 def criar_conta(request):
     if request.method == "POST":
@@ -138,7 +96,9 @@ def criar_conta(request):
         nif = request.POST.get("nif")
         endereco = request.POST.get("endereco")
 
+        # Verifique o que está sendo recebido
         print(f"🔍 Senha recebida: {password}")  # Verificar se a senha está vindo corretamente
+        print(f"🔍 Dados recebidos: Nome: {nome}, Email: {email}, Telefone: {telefone}, NIF: {nif}, Endereço: {endereco}")
 
         if not password:  # Se a senha estiver vazia, mostrar erro
             return render(request, "core/criar_conta.html", {"error": "A senha não pode estar vazia!"})
@@ -149,4 +109,3 @@ def criar_conta(request):
         return redirect("login")  # Redireciona para login após sucesso
 
     return render(request, "core/criar_conta.html")
->>>>>>> Stashed changes

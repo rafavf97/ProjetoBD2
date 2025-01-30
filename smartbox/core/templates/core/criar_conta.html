@@ -43,43 +43,28 @@
 <body>
     <div class="container">
         <h2>CRIAR CONTA</h2>
-        <form method="post" >
-            {% csrf_token %}
-            <label for="nome">Nome:</label>
-            <input type="text" name="nome" id="nome" required><br>
-        
-            <label for="email">
+            <form method="POST" action="{% url 'criar_conta' %}">
+                {% csrf_token %}
+                <label for="nome">Nome:</label>
+                <input type="text" name="nome" id="nome" required><br>
+            
+                <label for="email">Email:</label>
                 <input type="email" name="email" id="email" required><br>
-            </label>
             
-        
-            <label for="password">
+                <label for="password">Senha:</label>
                 <input type="password" name="password" id="password" required><br>
-            </label>
             
-        
-            <label for="telefone">
+                <label for="telefone">Telefone:</label>
                 <input type="number" name="telefone" id="telefone" required><br>
-            </label>
             
-        
-            <label for="nif">
+                <label for="nif">NIF:</label>
                 <input type="number" name="nif" id="nif" required><br>
-            </label>
             
-        
-            <label for="endereco">
+                <label for="endereco">Endereço:</label>
                 <input type="text" name="endereco" id="endereco" required><br>
-            </label>
             
-           <!-- {% csrf_token %}
-            <input type="text" name="nome" placeholder="Nome" required>
-            <input type="email" name="email" placeholder="Email" required>
-            <input type="tel" name="telefone" placeholder="Telefone" required>
-            <input type="text" name="nif" placeholder="NIF" required>
-            <input type="text" name="endereco" placeholder="Endereço" required>
-            <input type="password" name="senha" placeholder="Senha" required>-->
-            <button type="submit">Criar Conta</button>
+                <button type="submit">Criar Conta</button>
+            </form>
         </form>
         <br>
         <a href="{% url 'login' %}">Voltar</a>

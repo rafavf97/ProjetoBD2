@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import login_view, admin_dashboard, cliente_dashboard
+from .views import login_view, admin_dashboard, cliente_dashboard, criar_conta
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
@@ -10,4 +10,5 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path("admin_dashboard/", admin_dashboard, name="admin_dashboard"),
     path("cliente_dashboard/", cliente_dashboard, name="cliente_dashboard"),
+    path('criar_conta/', criar_conta, name='criar_conta'),
 ]
