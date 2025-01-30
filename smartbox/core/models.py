@@ -1,25 +1,66 @@
 from django.db import models
+from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.models import UserManager
+from django.utils import timezone
+
 
 # Create your models here.
+
+from django.contrib.auth.hashers import make_password
 
 class Cliente(models.Model):
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    password = models.CharField(max_length=50)
+    password = models.CharField(max_length=255)  # Armazenando senha em texto simples
     telefone = models.IntegerField()
     nif = models.IntegerField()
     endereco = models.CharField(max_length=200)
+    last_login = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'core_cliente'
+
+    def save(self, *args, **kwargs):
+        # Não estamos encriptando a senha
+        super().save(*args, **kwargs)  # Chama o método save original
 
     def __str__(self):
         return self.nome
 
+class AdministradorManager(UserManager):
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError("O email deve ser fornecido")
+        email = self.normalize_email(email)
+        admin = self.model(email=email, **extra_fields)
+        admin.set_password(password)
+        admin.save(using=self._db)
+        return admin
+
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self.create_user(email, password, **extra_fields)
+
+    def authenticate(self, email, password):
+        admin = self.get(email=email)
+        if admin and check_password(password, admin.password):
+            return admin
+        return None
+
 class Administrador(models.Model):
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    password = models.CharField(max_length=50)
+    password = models.CharField(max_length=255)
     telefone = models.IntegerField()
     nif_empresa = models.IntegerField()
     endereco_empresa = models.CharField(max_length=200)
+    last_login = models.DateTimeField(null=True, blank=True)  # Adiciona o campo last_login
+
+    objects = AdministradorManager()
+
+    class Meta:
+        db_table = 'core_administrador'  # Nome da tabela no PostgreSQL
 
     def __str__(self):
         return self.nome
