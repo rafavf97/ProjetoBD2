@@ -96,13 +96,16 @@ def criar_conta(request):
         nif = request.POST.get("nif")
         endereco = request.POST.get("endereco")
 
-        password = make_password(password)  # Encripta a senha antes de inserir
+        # Verifique o que está sendo recebido
+        print(f"🔍 Senha recebida: {password}")  # Verificar se a senha está vindo corretamente
+        print(f"🔍 Dados recebidos: Nome: {nome}, Email: {email}, Telefone: {telefone}, NIF: {nif}, Endereço: {endereco}")
+
+        if not password:  # Se a senha estiver vazia, mostrar erro
+            return render(request, "core/criar_conta.html", {"error": "A senha não pode estar vazia!"})
 
         with connection.cursor() as cursor:
-            '''cursor.callproc("p_criar_cliente", [nome, email, password, telefone, nif, endereco])'''
             cursor.execute("CALL p_criar_cliente(%s, %s, %s, %s, %s, %s)", [nome, email, password, telefone, nif, endereco])
 
-
-        return redirect("login")  # Redireciona para a página de login após o sucesso
+        return redirect("login")  # Redireciona para login após sucesso
 
     return render(request, "core/criar_conta.html")
