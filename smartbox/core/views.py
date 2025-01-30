@@ -84,4 +84,4 @@ def cliente_dashboard(request):
 
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
-    return redirect('core:login')  # Redireciona para a página de login ou para outra página que você desejar
+    return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar

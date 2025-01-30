@@ -10,5 +10,4 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path("admin_dashboard/", admin_dashboard, name="admin_dashboard"),
     path("cliente_dashboard/", cliente_dashboard, name="cliente_dashboard"),
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
 ]

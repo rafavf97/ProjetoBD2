@@ -3,6 +3,7 @@ from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.models import UserManager
 from django.utils import timezone
 
+
 # Create your models here.
 
 class Cliente(models.Model):
