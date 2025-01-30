@@ -85,3 +85,6 @@ def cliente_dashboard(request):
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
+
+def criar_conta(request):
+    return render(request, 'criar_conta.html')
