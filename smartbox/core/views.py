@@ -12,6 +12,7 @@ from core.models import Cliente, Administrador  # Importa os teus modelos
 from django.contrib.auth.hashers import check_password, make_password  # Para verificar senha
 from django.contrib import messages
 from django.utils import timezone
+from django.db import connection
 
 # Create your views here.
 
@@ -48,7 +49,7 @@ def login_view(request):
         admin = Administrador.objects.filter(email=email).first()
         if admin:
             print("🔹 Administrador encontrado:", admin.nome)
-            if check_password(password, admin.password):
+            if password == admin.password:  # Comparação direta de senhas em texto simples
                 print("✅ Senha correta!")
                 admin.last_login = timezone.now()  # Atualiza o campo last_login
                 admin.save()  # Salva as alterações
@@ -61,7 +62,7 @@ def login_view(request):
         cliente = Cliente.objects.filter(email=email).first()
         if cliente:
             print("🔹 Cliente encontrado:", cliente.nome)
-            if check_password(password, cliente.password):
+            if password == cliente.password:  # Comparação direta de senhas em texto simples
                 print("✅ Senha correta!")
                 cliente.last_login = timezone.now()  # Atualiza o campo last_login
                 cliente.save()  # Salva as alterações
@@ -85,3 +86,26 @@ def cliente_dashboard(request):
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
+
+def criar_conta(request):
+    if request.method == "POST":
+        nome = request.POST.get("nome")
+        email = request.POST.get("email")
+        password = request.POST.get("password")
+        telefone = request.POST.get("telefone")
+        nif = request.POST.get("nif")
+        endereco = request.POST.get("endereco")
+
+        # Verifique o que está sendo recebido
+        print(f"🔍 Senha recebida: {password}")  # Verificar se a senha está vindo corretamente
+        print(f"🔍 Dados recebidos: Nome: {nome}, Email: {email}, Telefone: {telefone}, NIF: {nif}, Endereço: {endereco}")
+
+        if not password:  # Se a senha estiver vazia, mostrar erro
+            return render(request, "core/criar_conta.html", {"error": "A senha não pode estar vazia!"})
+
+        with connection.cursor() as cursor:
+            cursor.execute("CALL p_criar_cliente(%s, %s, %s, %s, %s, %s)", [nome, email, password, telefone, nif, endereco])
+
+        return redirect("login")  # Redireciona para login após sucesso
+
+    return render(request, "core/criar_conta.html")

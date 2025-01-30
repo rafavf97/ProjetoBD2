@@ -6,29 +6,26 @@ from django.utils import timezone
 
 # Create your models here.
 
+from django.contrib.auth.hashers import make_password
+
 class Cliente(models.Model):
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    password = models.CharField(max_length=255)
+    password = models.CharField(max_length=255)  # Armazenando senha em texto simples
     telefone = models.IntegerField()
     nif = models.IntegerField()
     endereco = models.CharField(max_length=200)
-    last_login = models.DateTimeField(null=True, blank=True)  # Adiciona o campo last_login
+    last_login = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        db_table = 'core_cliente'  # Nome da tabela no PostgreSQL
+        db_table = 'core_cliente'
 
+    def save(self, *args, **kwargs):
+        # Não estamos encriptando a senha
+        super().save(*args, **kwargs)  # Chama o método save original
 
     def __str__(self):
         return self.nome
-    
-    def set_password(self, raw_password):
-        """Define a senha criptografada"""
-        self.password = make_password(raw_password)
-
-    def check_password(self, raw_password):
-        """Verifica se a senha digitada está correta"""
-        return check_password(raw_password, self.password)
 
 class AdministradorManager(UserManager):
     def create_user(self, email, password=None, **extra_fields):

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #6EC6E9;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        .container {
+            width: 300px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 50px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #555;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>CRIAR CONTA</h2>
+            <form method="POST" action="{% url 'criar_conta' %}">
+                {% csrf_token %}
+                <label for="nome">Nome:</label>
+                <input type="text" name="nome" id="nome" required><br>
+            
+                <label for="email">Email:</label>
+                <input type="email" name="email" id="email" required><br>
+            
+                <label for="password">Senha:</label>
+                <input type="password" name="password" id="password" required><br>
+            
+                <label for="telefone">Telefone:</label>
+                <input type="number" name="telefone" id="telefone" required><br>
+            
+                <label for="nif">NIF:</label>
+                <input type="number" name="nif" id="nif" required><br>
+            
+                <label for="endereco">Endereço:</label>
+                <input type="text" name="endereco" id="endereco" required><br>
+            
+                <button type="submit">Criar Conta</button>
+            </form>
+        </form>
+        <br>
+        <a href="{% url 'login' %}">Voltar</a>
+    </div>
+</body>
+</html>
