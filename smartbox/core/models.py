@@ -21,7 +21,7 @@ class Cliente(models.Model):
         db_table = 'core_cliente'
 
     def save(self, *args, **kwargs):
-        # Não estamos encriptando a senha
+        # senha não encriptada
         super().save(*args, **kwargs)  # Chama o método save original
 
     def __str__(self):
