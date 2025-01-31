@@ -1,0 +1,48 @@
+<h1>Pagina GERIR USER!</h1>
+<a href="{% url 'admin_dashboard' %}">VOLTAR AO ADMIN DASHBOARD</a>
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h2>Gerir Utilizadores</h2>
+        <button onclick="location.href='{% url 'admin_dashboard' %}'">Home</button>
+        <button onclick="location.href='{% url 'logout' %}'">Logout</button>
+    </div>
+    
+    <form method="GET">
+        <input type="text" name="search" placeholder="Pesquisar Utilizador">
+        <button type="submit">Pesquisar</button>
+    </form>
+    
+    <button onclick="location.href='{% url 'criar_conta' %}'">Criar Novo Utilizador</button>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Telefone</th>
+                <th>NIF</th>
+                <th>Endereço</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cliente in clientes %}
+            <tr>
+                <td>{{ cliente.id_cliente }}</td>
+                <td>{{ cliente.nome_c }}</td>
+                <td>{{ cliente.email_c }}</td>
+                <td>{{ cliente.telefone_c }}</td>
+                <td>{{ cliente.nif_c }}</td>
+                <td>{{ cliente.endereco_c }}</td>
+                <td><button onclick="location.href='{% url 'detalhes_user_admin' cliente.id_cliente %}'">+</button></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

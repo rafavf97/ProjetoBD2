@@ -83,6 +83,12 @@ def admin_dashboard(request):
 def cliente_dashboard(request):
     return render(request, "core/cliente_dashboard.html")
 
+def gerir_user(request):
+    return render(request, "core/gerir_user.html")
+
+def detalhes_user_admin(request):
+    return render(request, "core/detalhes_user_admin.html")
+
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
@@ -130,3 +136,15 @@ def recuperar_senha(request):
             return render(request, 'core/recuperar_senha.html')
 
     return render(request, 'core/recuperar_senha.html')
+
+def listar_clientes():
+    """Chama a função do PostgreSQL para listar os clientes"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_clientes()")
+        clientes = cursor.fetchall()
+    
+    return clientes
+
+def admin_dashboard(request):
+    clientes = listar_clientes()
+    return render(request, "core/admin_dashboard.html", {"clientes": clientes})
