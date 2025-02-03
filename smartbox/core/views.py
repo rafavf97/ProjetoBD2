@@ -3,7 +3,7 @@ from core.services import get_all_fornecedores
 from core.models import Cliente, Administrador
 from .models import Produto
 from bson import ObjectId
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
@@ -108,4 +108,55 @@ def criar_conta(request):
 
         return redirect("login")  # Redireciona para login após sucesso
 
+<<<<<<< Updated upstream
     return render(request, "core/criar_conta.html")
+=======
+    return render(request, "core/criar_conta.html")
+
+def recuperar_senha(request):
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        nova_senha = request.POST.get('nova_senha')
+        confirmar_senha = request.POST.get('confirmar_senha')
+
+        if nova_senha != confirmar_senha:
+            messages.error(request, "As senhas não coincidem.")
+            return render(request, 'core/recuperar_senha.html')
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT f_alterar_senha(%s, %s)", [email, nova_senha])
+            messages.success(request, "Senha alterada com sucesso! Faça login com a nova senha.")
+            '''return redirect('login')'''
+        except Exception as e:
+            messages.error(request, f"Erro: {e}")
+            return render(request, 'core/recuperar_senha.html')
+
+    return render(request, 'core/recuperar_senha.html')
+
+def listar_clientes():
+    """Chama a função do PostgreSQL para listar os clientes"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_clientes()")
+        clientes = cursor.fetchall()
+    
+    return clientes
+
+def admin_dashboard(request):
+    clientes = listar_clientes()
+    return render(request, "core/admin_dashboard.html", {"clientes": clientes})
+
+def gerir_produtos(request):
+    produtos = Produto.objects.all()
+    return render(request, 'core/gerir_produtos.html', {'produtos': produtos})
+
+def detalhes_produto_admin(request, produto_id):
+    produto = get_object_or_404(Produto, pk=produto_id)
+    return render(request, 'core/detalhes_produto_admin.html', {'produtos': produto})
+
+def criar_produto(request):
+    if request.method == 'POST':
+        return redirect('gerir_produtos')  # Redirect to product list after creation
+    else:
+        return render(request, 'criar_produto.html')
+>>>>>>> Stashed changes
