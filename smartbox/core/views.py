@@ -83,6 +83,13 @@ def admin_dashboard(request):
 def cliente_dashboard(request):
     return render(request, "core/cliente_dashboard.html")
 
+def gerir_user(request):
+    clientes = Cliente.objects.all()
+    return render(request, 'core/gerir_user.html', {'clientes': clientes})
+
+def detalhes_user_admin(request):
+    return render(request, "core/detalhes_user_admin.html")
+
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
@@ -108,9 +115,6 @@ def criar_conta(request):
 
         return redirect("login")  # Redireciona para login após sucesso
 
-<<<<<<< Updated upstream
-    return render(request, "core/criar_conta.html")
-=======
     return render(request, "core/criar_conta.html")
 
 def recuperar_senha(request):
@@ -152,11 +156,10 @@ def gerir_produtos(request):
 
 def detalhes_produto_admin(request, produto_id):
     produto = get_object_or_404(Produto, pk=produto_id)
-    return render(request, 'core/detalhes_produto_admin.html', {'produtos': produto})
+    return render(request, 'detalhes_produto_admin.html', {'produto': produto})
 
 def criar_produto(request):
     if request.method == 'POST':
         return redirect('gerir_produtos')  # Redirect to product list after creation
     else:
         return render(request, 'criar_produto.html')
->>>>>>> Stashed changes

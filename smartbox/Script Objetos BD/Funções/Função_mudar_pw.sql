@@ -5,13 +5,13 @@ DECLARE
     v_id_cliente INT;
 BEGIN
     -- Verifica se o email existe
-    SELECT id_cliente INTO v_id_cliente FROM clientes WHERE email_cliente = p_email;
+    SELECT id INTO v_id_cliente FROM core_cliente WHERE email = p_email;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Email não encontrado.';
     END IF;
 
     -- Atualiza a senha do cliente
-    UPDATE clientes SET password_cliente = p_nova_senha WHERE id_cliente = v_id_cliente;
+    UPDATE core_cliente SET password = p_nova_senha WHERE id = v_id_cliente;
 END;
 $$ LANGUAGE plpgsql;
 

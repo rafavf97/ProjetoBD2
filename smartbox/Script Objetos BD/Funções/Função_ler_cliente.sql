@@ -1,20 +1,25 @@
 --FUNÇÃO PARA CONSULTAR UM CLIENTE ATRAVÉS DO NOME
 CREATE OR REPLACE FUNCTION f_ler_cliente(p_nome_cliente varchar(100))
 RETURNS TABLE(
-    id_cliente INT,
-    nome VARCHAR(100),
-    email VARCHAR(100),
-    password VARCHAR(50),
-    telefone INT,
-    nif INT,
-    endereco VARCHAR(200)
+    id_cliente bigINT,
+    nome_c VARCHAR(100),
+    email_c VARCHAR(100),
+    password_c VARCHAR(50),
+    telefone_c INT,
+    nif_c INT,
+    endereco_c VARCHAR(200)
 )
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    RETURN QUERY SELECT * FROM Clientes WHERE Nome_Cliente = p_nome_cliente;
+	RETURN QUERY SELECT id, nome, email, password, telefone, nif, endereco 
+    FROM core_cliente 
+    WHERE core_cliente.nome = p_nome_cliente;
 END;
 $$;
 
-SELECT * FROM ler_cliente('Philippe Direito');
+DROP FUNCTION f_ler_cliente;
+
+
+SELECT * FROM f_ler_cliente('Philippe Direito');
 --FIM FUNÇÃO CONSULTAR CLIENTE NOME

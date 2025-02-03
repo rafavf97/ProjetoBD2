@@ -43,28 +43,15 @@
 <body>
     <div class="container">
         <h2>CRIAR CONTA</h2>
-            <form method="POST" action="{% url 'criar_conta' %}">
-                {% csrf_token %}
-                <label for="nome">Nome:</label>
-                <input type="text" name="nome" id="nome" required><br>
-            
-                <label for="email">Email:</label>
-                <input type="email" name="email" id="email" required><br>
-            
-                <label for="password">Senha:</label>
-                <input type="password" name="password" id="password" required><br>
-            
-                <label for="telefone">Telefone:</label>
-                <input type="number" name="telefone" id="telefone" required><br>
-            
-                <label for="nif">NIF:</label>
-                <input type="number" name="nif" id="nif" required><br>
-            
-                <label for="endereco">Endereço:</label>
-                <input type="text" name="endereco" id="endereco" required><br>
-            
-                <button type="submit">Criar Conta</button>
-            </form>
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="nome" placeholder="Nome" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="tel" name="telefone" placeholder="Telefone" required>
+            <input type="text" name="nif" placeholder="NIF" required>
+            <input type="text" name="endereco" placeholder="Endereço" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Criar Conta</button>
         </form>
         <br>
         <a href="{% url 'login' %}">Voltar</a>
