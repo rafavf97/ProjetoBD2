@@ -17,5 +17,4 @@ urlpatterns = [
     path('gerir_produtos/', views.gerir_produtos, name='gerir_produtos'),
     path('detalhes_produto_admin/<int:produto_id>/', views.detalhes_produto_admin, name='detalhes_produto_admin'), 
     path('criar_produto/', views.criar_produto, name='criar_produto'),  # New URL pattern
-
 ]

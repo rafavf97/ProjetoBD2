@@ -5,22 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Meu Sistema{% endblock %}</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-      .container { max-width: 800px; margin: auto; }
-      .header { display: flex; justify-content: space-between; align-items: center; }
-      .header button { /* Estilos para os botões */
-            padding: 10px 20px; /* Ajuste o padding conforme necessário */
-            border: none; /* Remove a borda padrão do botão */
-            color: black; /* Cor do texto do botão */
-            cursor: pointer; /* Cursor de mão ao passar sobre o botão */
-            background-color: white;
-            border: 2px solid #000;
-            border-radius: 10px;
-            text-decoration: none; /* Remove o sublinhado do link (se usar <a>) */
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px;
+        }
+        .container { 
+            max-width: 800px; 
+            margin: auto;
+        }
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .header button { /* Estilos para os botões */
+              padding: 10px 20px; /* Ajuste o padding conforme necessário */
+              border: none; /* Remove a borda padrão do botão */
+              color: black; /* Cor do texto do botão */
+              cursor: pointer; /* Cursor de mão ao passar sobre o botão */
+              background-color: white;
+              border: 2px solid #000;
+              border-radius: 10px;
+              text-decoration: none; /* Remove o sublinhado do link (se usar <a>) */
         }
 
-      .header button:hover {
-            background-color: #0056b3; /* Cor de fundo ao passar o mouse */
+        .header button:hover {
+              background-color: #0056b3; /* Cor de fundo ao passar o mouse */
         }
     </style>
 </head>
@@ -30,7 +40,7 @@
         <div class="header">
             <h1>{% block header %}Sistema de Gestão{% endblock %}</h1>
             <nav>
-                <button id="home-button" >Home</button> |  <button id="logout-button" >Logout</button>
+                <button id="home-button" >Home</button> | <button id="logout-button" >Logout</button>
             </nav>
         </div>
 
