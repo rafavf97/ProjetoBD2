@@ -14,4 +14,8 @@ urlpatterns = [
     path('recuperar_senha/', recuperar_senha, name='recuperar_senha'),
     path('gerir_user/', gerir_user, name='gerir_user'),
     path('detalhes_user_admin/<int:user_id>/', views.detalhes_user_admin, name='detalhes_user_admin'),
+    path('gerir_produtos/', views.gerir_produtos, name='gerir_produtos'),
+    path('detalhes_produto_admin/<int:produto_id>/', views.detalhes_produto_admin, name='detalhes_produto_admin'), 
+    path('criar_produto/', views.criar_produto, name='criar_produto'),  # New URL pattern
+
 ]

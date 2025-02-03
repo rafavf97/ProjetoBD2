@@ -3,7 +3,7 @@ from core.services import get_all_fornecedores
 from core.models import Cliente, Administrador
 from .models import Produto
 from bson import ObjectId
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
@@ -149,3 +149,17 @@ def listar_clientes():
 def admin_dashboard(request):
     clientes = listar_clientes()
     return render(request, "core/admin_dashboard.html", {"clientes": clientes})
+
+def gerir_produtos(request):
+    produtos = Produto.objects.all()
+    return render(request, 'core/gerir_produtos.html', {'produtos': produtos})
+
+def detalhes_produto_admin(request, produto_id):
+    produto = get_object_or_404(Produto, pk=produto_id)
+    return render(request, 'detalhes_produto_admin.html', {'produto': produto})
+
+def criar_produto(request):
+    if request.method == 'POST':
+        return redirect('gerir_produtos')  # Redirect to product list after creation
+    else:
+        return render(request, 'criar_produto.html')
