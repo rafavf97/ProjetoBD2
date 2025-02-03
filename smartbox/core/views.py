@@ -84,7 +84,8 @@ def cliente_dashboard(request):
     return render(request, "core/cliente_dashboard.html")
 
 def gerir_user(request):
-    return render(request, "core/gerir_user.html")
+    clientes = Cliente.objects.all()
+    return render(request, 'core/gerir_user.html', {'clientes': clientes})
 
 def detalhes_user_admin(request):
     return render(request, "core/detalhes_user_admin.html")

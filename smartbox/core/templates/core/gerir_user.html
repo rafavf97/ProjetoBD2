@@ -4,7 +4,7 @@
 
 {% block content %}
 <style>
-    .container {
+  .container {
         background-color: #6ecff6;
         padding: 20px;
         border-radius: 20px;
@@ -13,42 +13,33 @@
         max-width: 1200px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         text-align: center;
+        overflow: hidden; /* Garante que o conteúdo não vaze do container */
     }
 
-    .header {
+  .header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         padding: 10px 0;
     }
 
-    .header h1 {
+  .header h1 {
         margin: 0;
         font-size: 28px;
     }
 
-    .header button {
-        background-color: white;
-        border: 2px solid #000;
-        border-radius: 10px;
-        padding: 10px 20px;
-        cursor: pointer;
-        font-size: 14px;
-        margin-left: 10px;
-    }
-
-    .header button:hover {
+  .header button:hover {
         background-color: #ddd;
     }
 
-    .actions {
+  .actions {
         margin: 20px 0;
         display: flex;
         justify-content: center;
         gap: 20px;
     }
 
-    .actions button {
+  .actions button {
         background-color: white;
         border: 2px solid #000;
         border-radius: 10px;
@@ -57,30 +48,39 @@
         font-size: 16px;
     }
 
-    .actions button:hover {
+  .actions button:hover {
         background-color: #ddd;
+    }
+
+  .user-list {
+        overflow-x: auto; /* Barra de rolagem horizontal se necessário */
+        overflow-y: auto; /* Barra de rolagem vertical se necessário */
+        max-height: 500px; /* Altura máxima da tabela */
     }
 
     table {
         width: 100%;
         border-collapse: collapse;
         margin-top: 20px;
-        text-align: left;
+        table-layout: fixed; /* Largura fixa para as colunas */
     }
 
-    table th,
-    table td {
+    th, td {
         border: 1px solid #000;
         padding: 10px;
+        text-align: left;
+        word-wrap: break-word; /* Quebra palavras longas */
+        overflow: hidden; /* Esconde texto que excede a célula */
+        max-width: 200px; /* Largura máxima para as colunas */
     }
 
-    table th {
+    th {
         background-color: #4fb8d6;
         font-size: 14px;
         text-transform: uppercase;
     }
 
-    .user-card {
+  .user-card { /* Não está sendo usado, pode remover se quiser */
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -91,11 +91,11 @@
         margin-bottom: 10px;
     }
 
-    .user-card span {
+  .user-card span { /* Não está sendo usado, pode remover se quiser */
         font-size: 14px;
     }
 
-    .user-card button {
+  .user-card button { /* Não está sendo usado, pode remover se quiser */
         background-color: white;
         border: 2px solid #000;
         border-radius: 50%;
@@ -105,11 +105,11 @@
         font-weight: bold;
     }
 
-    .user-card button:hover {
+  .user-card button:hover { /* Não está sendo usado, pode remover se quiser */
         background-color: #ddd;
     }
 
-    .scroll-container {
+  .scroll-container { /* Não está sendo usado, pode remover se quiser */
         max-height: 300px;
         overflow-y: auto;
     }
@@ -118,10 +118,6 @@
 <div class="container">
     <div class="header">
         <h1>SMARTBOX | ADMIN CENTER</h1>
-        <div>
-            <button id="home-button">HOME</button>
-            <button id="logout-button">LOGOUT</button>
-        </div>
     </div>
 
     <h2>GERIR UTILIZADORES</h2>
@@ -131,45 +127,65 @@
         <button>PESQUISAR UTILIZADOR</button>
     </div>
 
-    <div class="scroll-container">
-        {% for cliente in clientes %}
-        <div class="user-card">
-            <span>
-                ID CLIENTE | {{ cliente.id_cliente }} | {{ cliente.nome }} | 
-                {{ cliente.email }} | {{ cliente.password }} | {{ cliente.telefone }} | 
-                {{ cliente.nif }} | {{ cliente.endereco }}
-            </span>
-            <button 
-                data-user-id="{{ cliente.id_cliente }}"
-                data-details-url="{% url 'detalhes_user_admin' cliente.id_cliente %}"
-                class="details-button">
-                +
-            </button>
-        </div>
-        {% endfor %}
+    <div class="user-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID core_cliente</th>
+                    <th>NOME</th>
+                    <th>EMAIL</th>
+                    <th>PASSWORD</th>
+                    <th>TELEFONE</th>
+                    <th>NIF</th>
+                    <th>ENDEREÇO</th>
+                    <th>AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for core_cliente in clientes %}
+                <tr>
+                    <td>{{ core_cliente.id }}</td>
+                    <td>{{ core_cliente.nome }}</td>
+                    <td>{{ core_cliente.email }}</td>
+                    <td>{{ core_cliente.password }}</td>
+                    <td>{{ core_cliente.telefone }}</td>
+                    <td>{{ core_cliente.nif }}</td>
+                    <td>{{ core_cliente.endereco }}</td>
+                    <td>
+                        <button 
+                            data-user-id="{{ core_cliente.id }}"
+                            data-details-url="{% url 'detalhes_user_admin' core_cliente.id %}"
+                            class="details-button">
+                            +
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
 <script>
     const homeButton = document.querySelector('#home-button');
     if (homeButton) {
-      homeButton.addEventListener('click', () => {
-        window.location.href = "{% url 'admin_dashboard' %}";
-      });
+        homeButton.addEventListener('click', () => {
+            window.location.href = "{% url 'admin_dashboard' %}";
+        });
     }
 
     const logoutButton = document.querySelector('#logout-button');
     if (logoutButton) {
-      logoutButton.addEventListener('click', () => {
-        window.location.href = "{% url 'logout' %}";
-      });
+        logoutButton.addEventListener('click', () => {
+            window.location.href = "{% url 'logout' %}";
+        });
     }
 
     const createUserButton = document.querySelector('#create-user-button');
     if (createUserButton) {
-      createUserButton.addEventListener('click', () => {
-        window.location.href = "{% url 'criar_conta' %}";
-      });
+        createUserButton.addEventListener('click', () => {
+            window.location.href = "{% url 'criar_conta' %}";
+        });
     }
 
     const detailButtons = document.querySelectorAll('.details-button');

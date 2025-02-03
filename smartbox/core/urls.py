@@ -13,5 +13,5 @@ urlpatterns = [
     path('criar_conta/', views.criar_conta, name='criar_conta'),
     path('recuperar_senha/', recuperar_senha, name='recuperar_senha'),
     path('gerir_user/', gerir_user, name='gerir_user'),
-    path('detalhes_user_admin/', views.detalhes_user_admin, name='detalhes_user_admin'),
+    path('detalhes_user_admin/<int:user_id>/', views.detalhes_user_admin, name='detalhes_user_admin'),
 ]
