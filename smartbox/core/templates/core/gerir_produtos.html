@@ -90,7 +90,7 @@
 
     <div class="actions">
         <button id="create-product-button">CRIAR NOVO PRODUTO</button> 
-        <button>PESQUISAR PRODUTO</button> 
+        <input type="text" id="search-product" placeholder="Pesquisar produto...">
     </div>
 
     <div class="product-list">
@@ -154,6 +154,54 @@
             window.location.href = "{% url 'criar_produto' %}"; // Substitua pela URL correta
         });
     } // TIRAR CHAVETAS QUANDO TIVER FUNÇÃO CRIAR PRODUTOS
+
+    document.getElementById("search-product").addEventListener("input", function () {
+        let searchQuery = this.value.trim();
+
+        fetch(`/pesquisar_produto/?query=${searchQuery}`)
+            .then(response => response.json())
+            .then(produtos => {
+                let tablebody = document.querySelector("tbody");
+                tablebody.innerHTML = ""; // Limpa a tabela antes de adicionar os resultados
+
+                if (produtos.length === 0 && searchQuery === "") {
+                    // Se a pesquisa estiver vazia, recarrega a lista completa
+                    fetch(`/pesquisar_produto/?query=todos`)
+                    .then(response => response.json())
+                    .then(produtos => {
+                        preencherTabela(produtos);
+                    });
+                } else {
+                    preencherTabela(produtos);
+                }
+            })
+            .catch(error => console.error("Erro na pesquisa:", error));
+        });
+        
+        function preencherTabela(protudos) {
+            let tableBody = document.querySelector("tbody");
+            tableBody.innerHTML = ""; // Limpa a tabela
+
+                produtos.forEach(produto => {
+                    let row = `<tr>
+                        <td>${produto.id}</td>
+                        <td>${produto.nome}</td>
+                        <td>${produto.descricao}</td>
+                        <td>${produto.quantidade_disponivel}</td>
+                        <td>${produto.quantidade_reservada}</td>
+                        <td>${produto.preco_compra}</td>
+                        <td>${produto.preco_venda}</td>
+                        <td>
+                            <button data-product-id="${produto.id}" 
+                                    data-details-url="/detalhes_produto_admin/${produto.id}" 
+                                    class="details-button">
+                                +
+                            </button>
+                        </td>
+                    </tr>`;
+                    tablebody.innerHTML += row;
+                });     
+    }
 
     const detailButtons = document.querySelectorAll('.details-button');
     detailButtons.forEach(button => {

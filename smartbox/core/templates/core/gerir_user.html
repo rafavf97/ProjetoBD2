@@ -124,7 +124,8 @@
 
     <div class="actions">
         <button id="create-user-button">CRIAR NOVO UTILIZADOR</button>
-        <button>PESQUISAR UTILIZADOR</button>
+        <input type="text" id="search-user" placeholder="Pesquisar Utilizador..." 
+           style="padding: 10px; border-radius: 5px; border: 1px solid #000;">
     </div>
 
     <div class="user-list">
@@ -187,7 +188,53 @@
             window.location.href = "{% url 'criar_conta' %}";
         });
     }
-
+    
+    document.getElementById("search-user").addEventListener("input", function() {
+        let searchQuery = this.value.trim(); // Captura o valor digitado
+    
+        fetch(`/pesquisar_utilizador/?query=${searchQuery}`)
+        .then(response => response.json())
+        .then(data => {
+            let tableBody = document.querySelector("tbody");
+            tableBody.innerHTML = ""; // Limpa a tabela
+    
+            if (data.length === 0 && searchQuery === "") {
+                // Se a pesquisa estiver vazia, recarrega a lista completa
+                fetch(`/pesquisar_utilizador/?query=todos`)
+                .then(response => response.json())
+                .then(data => {
+                    preencherTabela(data);
+                });
+            } else {
+                preencherTabela(data);
+            }
+        })
+        .catch(error => console.error("Erro na pesquisa:", error));
+    });
+    
+    function preencherTabela(clientes) {
+        let tableBody = document.querySelector("tbody");
+        tableBody.innerHTML = ""; // Limpa a tabela
+    
+        clientes.forEach(cliente => {
+            let row = `<tr>
+                <td>${cliente.id}</td>
+                <td>${cliente.nome}</td>
+                <td>${cliente.email}</td>
+                <td>${cliente.password}</td>
+                <td>${cliente.telefone}</td>
+                <td>${cliente.nif}</td>
+                <td>${cliente.endereco}</td>
+                <td>
+                    <button data-user-id="${cliente.id}" 
+                            data-details-url="/detalhes_user_admin/${cliente.id}/"
+                            class="details-button">+</button>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    }    
+    
     const detailButtons = document.querySelectorAll('.details-button');
     detailButtons.forEach(button => {
         button.addEventListener('click', () => {

@@ -11,6 +11,8 @@ from django.contrib.auth.hashers import check_password, make_password  # Para ve
 from django.contrib import messages
 from django.utils import timezone
 from django.db import connection
+from django.http import JsonResponse
+from django.db import connection
 
 # Create your views here.
 
@@ -165,18 +167,6 @@ def criar_produto(request):
         preco_compra = request.POST.get('preco_compra')
         preco_venda = request.POST.get('preco_venda')
 
-
-        '''produto = Produto(
-            nome=nome,
-            descricao=descricao,
-            quantidade_disponivel=quantidade_disponivel,
-            quantidade_reservada=quantidade_reservada,
-            preco_compra=preco_compra,
-            preco_venda=preco_venda
-        )
-
-        produto.save()'''
-
         with connection.cursor() as cursor:
             cursor.execute("CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda])
 
@@ -187,3 +177,27 @@ def criar_produto(request):
         return HttpResponseRedirect(redirect_url)
 
     return render(request, 'core/criar_produto.html')
+
+from django.http import JsonResponse
+from django.db import connection
+
+def pesquisar_utilizador(request):
+    query = request.GET.get('query', '').strip()
+
+    with connection.cursor() as cursor:
+        if query == "" or query.lower() == "todos":
+            cursor.execute("SELECT * FROM f_listar_clientes()")  # Lista todos
+        else:
+            cursor.execute("SELECT * FROM f_ler_cliente(%s)", [query])  # Filtra
+
+        rows = cursor.fetchall()
+
+    clientes = [
+        {
+            "id": row[0], "nome": row[1], "email": row[2], "password": row[3],
+            "telefone": row[4], "nif": row[5], "endereco": row[6]
+        } for row in rows
+    ]
+
+    return JsonResponse(clientes, safe=False)
+

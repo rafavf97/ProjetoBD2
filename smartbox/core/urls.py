@@ -1,7 +1,9 @@
 from django.urls import path
 from . import views
-from .views import login_view, admin_dashboard, cliente_dashboard, criar_conta, recuperar_senha, gerir_user, detalhes_user_admin
+from .views import login_view, admin_dashboard, cliente_dashboard, criar_conta, recuperar_senha, gerir_user, detalhes_user_admin, pesquisar_utilizador
 from django.contrib.auth import views as auth_views
+from core.views import pesquisar_utilizador
+from django.urls import path
 
 urlpatterns = [
     path('fornecedores/', views.listar_fornecedores, name='listar_fornecedores'),
@@ -17,4 +19,5 @@ urlpatterns = [
     path('gerir_produtos/', views.gerir_produtos, name='gerir_produtos'),
     path('detalhes_produto_admin/<int:produto_id>/', views.detalhes_produto_admin, name='detalhes_produto_admin'), 
     path('criar_produto/', views.criar_produto, name='criar_produto'),  # New URL pattern
+    path('pesquisar_utilizador/', pesquisar_utilizador, name='pesquisar_utilizador'),
 ]
