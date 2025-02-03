@@ -1,2 +1,56 @@
+<<<<<<< Updated upstream
 <h1>Bem-vindo, Administrador!</h1>
 <a href="{% url 'logout' %}">Sair</a>
+=======
+{% extends 'core/base.html' %}
+
+{% block title %}Admin Dashboard - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #eee;
+        font-family: Arial, sans-serif;
+        text-align: center;
+    }
+    .container {
+        width: 80%;
+        margin: 50px auto;
+        background: #6ecff6;
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 20px;
+    }
+    .grid button {
+        padding: 20px;
+        border: 1px solid black;
+        background: white;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 5px;
+    }
+    .grid button:hover {
+        background: #ddd;
+    }
+</style>
+
+<div class="container">
+    <h1>SMARTBOX | ADMIN CENTER</h1>
+    <div class="grid">
+        <a href="{% url 'gerir_user' %}"><button>UTILIZADORES</button></a>
+        <button>ENCOMENDAS</button>
+        <button>FATURAÇÃO</button>
+        <button>VENDAS</button>
+        <button>PEDIDOS</button>
+        <a href="{% url 'gerir_produtos' %}"><button>PRODUTOS</button></a>
+    </div>
+</div>
+{% endblock %}
+
+>>>>>>> Stashed changes
