@@ -158,5 +158,9 @@ def criar_produto(request):
     if request.method == 'POST':
         return redirect('gerir_produtos')  # Redirect to product list after creation
     else:
+<<<<<<< Updated upstream
+        return render(request, 'criar_produto.html')
+>>>>>>> Stashed changes
+=======
         return render(request, 'criar_produto.html')
 >>>>>>> Stashed changes
