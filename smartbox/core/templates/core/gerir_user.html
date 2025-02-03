@@ -1,48 +1,184 @@
-<h1>Pagina GERIR USER!</h1>
-<a href="{% url 'admin_dashboard' %}">VOLTAR AO ADMIN DASHBOARD</a>
+{% extends 'core/base.html' %}
 
-{% extends 'base.html' %}
+{% block title %}Gerir Utilizadores - SmartBox{% endblock %}
 
 {% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .header button {
+        background-color: white;
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-left: 10px;
+    }
+
+    .header button:hover {
+        background-color: #ddd;
+    }
+
+    .actions {
+        margin: 20px 0;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .actions button {
+        background-color: white;
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .actions button:hover {
+        background-color: #ddd;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        text-align: left;
+    }
+
+    table th,
+    table td {
+        border: 1px solid #000;
+        padding: 10px;
+    }
+
+    table th {
+        background-color: #4fb8d6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+
+    .user-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 2px solid #000;
+        border-radius: 10px;
+        background-color: #fff;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+    .user-card span {
+        font-size: 14px;
+    }
+
+    .user-card button {
+        background-color: white;
+        border: 2px solid #000;
+        border-radius: 50%;
+        padding: 5px 15px;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .user-card button:hover {
+        background-color: #ddd;
+    }
+
+    .scroll-container {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+</style>
+
 <div class="container">
     <div class="header">
-        <h2>Gerir Utilizadores</h2>
-        <button onclick="location.href='{% url 'admin_dashboard' %}'">Home</button>
-        <button onclick="location.href='{% url 'logout' %}'">Logout</button>
+        <h1>SMARTBOX | ADMIN CENTER</h1>
+        <div>
+            <button id="home-button">HOME</button>
+            <button id="logout-button">LOGOUT</button>
+        </div>
     </div>
-    
-    <form method="GET">
-        <input type="text" name="search" placeholder="Pesquisar Utilizador">
-        <button type="submit">Pesquisar</button>
-    </form>
-    
-    <button onclick="location.href='{% url 'criar_conta' %}'">Criar Novo Utilizador</button>
-    
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Telefone</th>
-                <th>NIF</th>
-                <th>Endereço</th>
-                <th>Ação</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for cliente in clientes %}
-            <tr>
-                <td>{{ cliente.id_cliente }}</td>
-                <td>{{ cliente.nome_c }}</td>
-                <td>{{ cliente.email_c }}</td>
-                <td>{{ cliente.telefone_c }}</td>
-                <td>{{ cliente.nif_c }}</td>
-                <td>{{ cliente.endereco_c }}</td>
-                <td><button onclick="location.href='{% url 'detalhes_user_admin' cliente.id_cliente %}'">+</button></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+
+    <h2>GERIR UTILIZADORES</h2>
+
+    <div class="actions">
+        <button id="create-user-button">CRIAR NOVO UTILIZADOR</button>
+        <button>PESQUISAR UTILIZADOR</button>
+    </div>
+
+    <div class="scroll-container">
+        {% for cliente in clientes %}
+        <div class="user-card">
+            <span>
+                ID CLIENTE | {{ cliente.id_cliente }} | {{ cliente.nome }} | 
+                {{ cliente.email }} | {{ cliente.password }} | {{ cliente.telefone }} | 
+                {{ cliente.nif }} | {{ cliente.endereco }}
+            </span>
+            <button 
+                data-user-id="{{ cliente.id_cliente }}"
+                data-details-url="{% url 'detalhes_user_admin' cliente.id_cliente %}"
+                class="details-button">
+                +
+            </button>
+        </div>
+        {% endfor %}
+    </div>
 </div>
+
+<script>
+    const homeButton = document.querySelector('#home-button');
+    if (homeButton) {
+      homeButton.addEventListener('click', () => {
+        window.location.href = "{% url 'admin_dashboard' %}";
+      });
+    }
+
+    const logoutButton = document.querySelector('#logout-button');
+    if (logoutButton) {
+      logoutButton.addEventListener('click', () => {
+        window.location.href = "{% url 'logout' %}";
+      });
+    }
+
+    const createUserButton = document.querySelector('#create-user-button');
+    if (createUserButton) {
+      createUserButton.addEventListener('click', () => {
+        window.location.href = "{% url 'criar_conta' %}";
+      });
+    }
+
+    const detailButtons = document.querySelectorAll('.details-button');
+    detailButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const userId = button.dataset.userId;
+            const detailsUrl = button.dataset.detailsUrl;
+            window.location.href = detailsUrl;
+        });
+    });
+</script>
 {% endblock %}

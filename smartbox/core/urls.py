@@ -8,10 +8,10 @@ urlpatterns = [
     path('produtos/', views.listar_produtos, name='listar_produtos'),
     path("login/", login_view, name="login"),
     path('logout/', views.logout_view, name='logout'),
-    path("admin_dashboard/", admin_dashboard, name="admin_dashboard"),
+    path("admin_dashboard/", views.admin_dashboard, name="admin_dashboard"),
     path("cliente_dashboard/", cliente_dashboard, name="cliente_dashboard"),
-    path('criar_conta/', criar_conta, name='criar_conta'),
+    path('criar_conta/', views.criar_conta, name='criar_conta'),
     path('recuperar_senha/', recuperar_senha, name='recuperar_senha'),
     path('gerir_user/', gerir_user, name='gerir_user'),
-    path('detalhes_user_admin/', detalhes_user_admin, name='detalhes_user_admin'),
+    path('detalhes_user_admin/', views.detalhes_user_admin, name='detalhes_user_admin'),
 ]
