@@ -201,3 +201,24 @@ def pesquisar_utilizador(request):
 
     return JsonResponse(clientes, safe=False)
 
+def pesquisar_produto(request):
+    query = request.GET.get('query', '').strip()
+
+    with connection.cursor() as cursor:
+        if query == "" or query.lower() == "todos":
+            cursor.execute("SELECT * FROM core_produto")  # Lista todos os produtos
+        else:
+            cursor.execute("SELECT * FROM f_ler_produto(%s)", [query])  # Filtra pelo nome
+
+        rows = cursor.fetchall()
+
+    produtos = [
+        {
+            "id": row[0], "nome": row[1], "descricao": row[2], "quantidade_disponivel": row[3],
+            "quantidade_reservada": row[4], "preco_compra": row[5], "preco_venda": row[6]
+        } for row in rows
+    ]
+
+    return JsonResponse(produtos, safe=False)
+
+

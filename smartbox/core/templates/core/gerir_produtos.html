@@ -156,31 +156,13 @@
     } // TIRAR CHAVETAS QUANDO TIVER FUNÇÃO CRIAR PRODUTOS
 
     document.getElementById("search-product").addEventListener("input", function () {
-        let searchQuery = this.value.trim();
+        let query = this.value.trim();
 
-        fetch(`/pesquisar_produto/?query=${searchQuery}`)
+        fetch(`/pesquisar_produto/?query=${query}`)
             .then(response => response.json())
             .then(produtos => {
-                let tablebody = document.querySelector("tbody");
-                tablebody.innerHTML = ""; // Limpa a tabela antes de adicionar os resultados
-
-                if (produtos.length === 0 && searchQuery === "") {
-                    // Se a pesquisa estiver vazia, recarrega a lista completa
-                    fetch(`/pesquisar_produto/?query=todos`)
-                    .then(response => response.json())
-                    .then(produtos => {
-                        preencherTabela(produtos);
-                    });
-                } else {
-                    preencherTabela(produtos);
-                }
-            })
-            .catch(error => console.error("Erro na pesquisa:", error));
-        });
-        
-        function preencherTabela(protudos) {
-            let tableBody = document.querySelector("tbody");
-            tableBody.innerHTML = ""; // Limpa a tabela
+                let tbody = document.querySelector("tbody");
+                tbody.innerHTML = ""; // Limpa a tabela antes de adicionar os resultados
 
                 produtos.forEach(produto => {
                     let row = `<tr>
@@ -199,9 +181,10 @@
                             </button>
                         </td>
                     </tr>`;
-                    tablebody.innerHTML += row;
-                });     
-    }
+                    tbody.innerHTML += row;
+                });
+            });
+    });
 
     const detailButtons = document.querySelectorAll('.details-button');
     detailButtons.forEach(button => {
