@@ -9,20 +9,23 @@
         font-family: Arial, sans-serif;
         text-align: center;
     }
-    .container {
+  .container {
         width: 80%;
         margin: 50px auto;
         background: #6ecff6;
         padding: 20px;
         border-radius: 10px;
     }
-    .grid {
+  .grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, 1fr); /* Define 3 colunas com largura igual */
         gap: 20px;
         padding: 20px;
     }
-    .grid button {
+  .grid a {  /* Remove o sublinhado dos links */
+        text-decoration: none;
+    }
+  .grid button {
         padding: 20px;
         border: 1px solid black;
         background: white;
@@ -30,8 +33,9 @@
         font-size: 16px;
         font-weight: bold;
         border-radius: 5px;
+        width: 100%; /* Faz com que os botões ocupem toda a largura da célula da grade */
     }
-    .grid button:hover {
+  .grid button:hover {
         background: #ddd;
     }
 </style>
@@ -48,4 +52,3 @@
     </div>
 </div>
 {% endblock %}
-

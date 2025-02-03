@@ -1,14 +1,12 @@
 from django.http import JsonResponse
 from core.services import get_all_fornecedores
-from core.models import Cliente, Administrador
-from .models import Produto
 from bson import ObjectId
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from core.models import Cliente, Administrador  # Importa os teus modelos
+from core.models import Cliente, Administrador, Produto  # Importa os teus modelos
 from django.contrib.auth.hashers import check_password, make_password  # Para verificar senha
 from django.contrib import messages
 from django.utils import timezone
