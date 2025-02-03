@@ -20,4 +20,5 @@ urlpatterns = [
     path('detalhes_produto_admin/<int:produto_id>/', views.detalhes_produto_admin, name='detalhes_produto_admin'), 
     path('criar_produto/', views.criar_produto, name='criar_produto'),  # New URL pattern
     path('pesquisar_utilizador/', pesquisar_utilizador, name='pesquisar_utilizador'),
+    path('pesquisar_produto/', views.pesquisar_produto, name='pesquisar_produto'),
 ]

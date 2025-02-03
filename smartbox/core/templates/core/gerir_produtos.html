@@ -4,8 +4,27 @@
 
 {% block content %}
 <style>
+    input {
+        size: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
     .container {
         background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        overflow: hidden; /* Garante que o conteúdo não vaze do container */
+    }
+
+    .container2 {
+        background-color: #8ecfe9;
         padding: 20px;
         border-radius: 20px;
         margin: 20px auto;
@@ -24,6 +43,7 @@
     }
 
     .header h1 {
+        align-items: center;
         margin: 0;
         font-size: 28px;
     }
@@ -81,8 +101,8 @@
     }
 </style>
 
-<div class="container">
-    <div class="header">
+<div class="container2">
+    <div class="header" >
         <h1>SMARTBOX | ADMIN CENTER</h1>
     </div>
 
@@ -156,52 +176,77 @@
     } // TIRAR CHAVETAS QUANDO TIVER FUNÇÃO CRIAR PRODUTOS
 
     document.getElementById("search-product").addEventListener("input", function () {
-        let searchQuery = this.value.trim();
+    let searchQuery = this.value.trim();
+    
+    // Se a caixa de pesquisa estiver vazia, busca todos os produtos
+    let url = searchQuery === "" ? "/core/pesquisar_produto/?query=todos" : `/core/pesquisar_produto/?query=${encodeURIComponent(searchQuery)}`;
 
-        fetch(`/pesquisar_produto/?query=${searchQuery}`)
-            .then(response => response.json())
-            .then(produtos => {
-                let tablebody = document.querySelector("tbody");
-                tablebody.innerHTML = ""; // Limpa a tabela antes de adicionar os resultados
 
-                if (produtos.length === 0 && searchQuery === "") {
-                    // Se a pesquisa estiver vazia, recarrega a lista completa
-                    fetch(`/pesquisar_produto/?query=todos`)
-                    .then(response => response.json())
-                    .then(produtos => {
-                        preencherTabela(produtos);
-                    });
-                } else {
-                    preencherTabela(produtos);
-                }
-            })
-            .catch(error => console.error("Erro na pesquisa:", error));
-        });
-        
-        function preencherTabela(protudos) {
+    fetch(`/core/pesquisar_produto/?query=${encodeURIComponent(searchQuery)}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Erro na resposta da pesquisa: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(produtos => {
+            console.log("Dados recebidos da API:", produtos); // 🛠️ LOG NO CONSOLE
+
             let tableBody = document.querySelector("tbody");
             tableBody.innerHTML = ""; // Limpa a tabela
 
-                produtos.forEach(produto => {
-                    let row = `<tr>
-                        <td>${produto.id}</td>
-                        <td>${produto.nome}</td>
-                        <td>${produto.descricao}</td>
-                        <td>${produto.quantidade_disponivel}</td>
-                        <td>${produto.quantidade_reservada}</td>
-                        <td>${produto.preco_compra}</td>
-                        <td>${produto.preco_venda}</td>
-                        <td>
-                            <button data-product-id="${produto.id}" 
-                                    data-details-url="/detalhes_produto_admin/${produto.id}" 
-                                    class="details-button">
-                                +
-                            </button>
-                        </td>
-                    </tr>`;
-                    tablebody.innerHTML += row;
-                });     
-    }
+            if (produtos.length === 0) {
+                console.warn("Nenhum produto encontrado."); // 🛠️ LOG DE AVISO
+                return;
+            }
+
+            produtos.forEach(produto => {
+                let row = `<tr>
+                    <td>${produto.id}</td>
+                    <td>${produto.nome}</td>
+                    <td>${produto.descricao}</td>
+                    <td>${produto.quantidade_disponivel}</td>
+                    <td>${produto.quantidade_reservada}</td>
+                    <td>${produto.preco_compra}</td>
+                    <td>${produto.preco_venda}</td>
+                    <td>
+                        <button data-product-id="${produto.id}" 
+                                data-details-url="/detalhes_produto_admin/${produto.id}" 
+                                class="details-button">
+                            +
+                        </button>
+                    </td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        })
+        .catch(error => console.error("Erro na pesquisa:", error));
+});
+
+function preencherTabela(produtos) {
+    let tableBody = document.querySelector("tbody");
+    tableBody.innerHTML = ""; // Limpa a tabela
+
+    produtos.forEach(produto => {
+        let row = `<tr>
+            <td>${core_produto.id}</td>
+            <td>${core_produto.nome}</td>
+            <td>${core_produto.descricao}</td>
+            <td>${core_produto.quantidade_disponivel}</td>
+            <td>${core_produto.quantidade_reservada}</td>
+            <td>${core_produto.preco_compra}</td>
+            <td>${core_produto.preco_venda}</td>
+            <td>
+                <button data-product-id="${core_produto.id}" 
+                        data-details-url="/detalhes_produto_admin/${core_produto.id}" 
+                        class="details-button">
+                    +
+                </button>
+            </td>
+        </tr>`;
+        tableBody.innerHTML += row;
+    });
+}
 
     const detailButtons = document.querySelectorAll('.details-button');
     detailButtons.forEach(button => {

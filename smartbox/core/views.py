@@ -11,8 +11,6 @@ from django.contrib.auth.hashers import check_password, make_password  # Para ve
 from django.contrib import messages
 from django.utils import timezone
 from django.db import connection
-from django.http import JsonResponse
-from django.db import connection
 
 # Create your views here.
 
@@ -178,8 +176,6 @@ def criar_produto(request):
 
     return render(request, 'core/criar_produto.html')
 
-from django.http import JsonResponse
-from django.db import connection
 
 def pesquisar_utilizador(request):
     query = request.GET.get('query', '').strip()
@@ -201,3 +197,23 @@ def pesquisar_utilizador(request):
 
     return JsonResponse(clientes, safe=False)
 
+
+def pesquisar_produto(request):
+    query = request.GET.get('query', '').strip()
+
+    with connection.cursor() as cursor:
+        if query == "" or query.lower() == "todos":
+            cursor.execute("SELECT * FROM f_listar_produtos()")  # Lista todos
+        else:
+            cursor.execute("SELECT * FROM f_ler_produto(%s)", [query])  # Filtra pelo nome
+
+        rows = cursor.fetchall()
+
+    produtos = [
+        {
+            "id": row[0], "nome": row[1], "descricao": row[2], "quantidade_disponivel": row[3],
+            "quantidade_reservada": row[4], "preco_compra": row[5], "preco_venda": row[6]
+        } for row in rows
+    ]
+
+    return JsonResponse(produtos, safe=False)
