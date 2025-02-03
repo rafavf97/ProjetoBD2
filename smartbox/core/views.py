@@ -1,17 +1,17 @@
 from django.http import JsonResponse
 from core.services import get_all_fornecedores
-from core.models import Cliente, Administrador
-from .models import Produto
 from bson import ObjectId
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from core.models import Cliente, Administrador  # Importa os teus modelos
+from core.models import Cliente, Administrador, Produto  # Importa os teus modelos
 from django.contrib.auth.hashers import check_password, make_password  # Para verificar senha
 from django.contrib import messages
 from django.utils import timezone
+from django.db import connection
+from django.http import JsonResponse
 from django.db import connection
 
 # Create your views here.
@@ -84,7 +84,8 @@ def cliente_dashboard(request):
     return render(request, "core/cliente_dashboard.html")
 
 def gerir_user(request):
-    return render(request, "core/gerir_user.html")
+    clientes = Cliente.objects.all()
+    return render(request, 'core/gerir_user.html', {'clientes': clientes})
 
 def detalhes_user_admin(request):
     return render(request, "core/detalhes_user_admin.html")
@@ -148,3 +149,76 @@ def listar_clientes():
 def admin_dashboard(request):
     clientes = listar_clientes()
     return render(request, "core/admin_dashboard.html", {"clientes": clientes})
+
+def gerir_produtos(request):
+    produtos = Produto.objects.all()
+    return render(request, 'core/gerir_produtos.html', {'produtos': produtos})
+
+def detalhes_produto_admin(request, produto_id):
+    produto = get_object_or_404(Produto, pk=produto_id)
+    return render(request, 'detalhes_produto_admin.html', {'produto': produto})
+
+def criar_produto(request):
+    if request.method == 'POST':
+        nome = request.POST.get('nome')
+        descricao = request.POST.get('descricao')
+        quantidade_disponivel = request.POST.get('quantidade_disponivel')
+        quantidade_reservada = request.POST.get('quantidade_reservada')
+        preco_compra = request.POST.get('preco_compra')
+        preco_venda = request.POST.get('preco_venda')
+
+        with connection.cursor() as cursor:
+            cursor.execute("CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda])
+
+        # Obtém a URL da página anterior
+        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  # Caso não exista referência, vai para /gerir_produtos/
+
+        # Redireciona para a URL anterior
+        return HttpResponseRedirect(redirect_url)
+
+    return render(request, 'core/criar_produto.html')
+
+from django.http import JsonResponse
+from django.db import connection
+
+def pesquisar_utilizador(request):
+    query = request.GET.get('query', '').strip()
+
+    with connection.cursor() as cursor:
+        if query == "" or query.lower() == "todos":
+            cursor.execute("SELECT * FROM f_listar_clientes()")  # Lista todos
+        else:
+            cursor.execute("SELECT * FROM f_ler_cliente(%s)", [query])  # Filtra
+
+        rows = cursor.fetchall()
+
+    clientes = [
+        {
+            "id": row[0], "nome": row[1], "email": row[2], "password": row[3],
+            "telefone": row[4], "nif": row[5], "endereco": row[6]
+        } for row in rows
+    ]
+
+    return JsonResponse(clientes, safe=False)
+
+def pesquisar_produto(request):
+    query = request.GET.get('query', '').strip()
+
+    with connection.cursor() as cursor:
+        if query == "" or query.lower() == "todos":
+            cursor.execute("SELECT * FROM core_produto")  # Lista todos os produtos
+        else:
+            cursor.execute("SELECT * FROM f_ler_produto(%s)", [query])  # Filtra pelo nome
+
+        rows = cursor.fetchall()
+
+    produtos = [
+        {
+            "id": row[0], "nome": row[1], "descricao": row[2], "quantidade_disponivel": row[3],
+            "quantidade_reservada": row[4], "preco_compra": row[5], "preco_venda": row[6]
+        } for row in rows
+    ]
+
+    return JsonResponse(produtos, safe=False)
+
+

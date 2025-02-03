@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Detalhes do Produto - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 800px; 
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    .product-details {
+        margin-top: 20px;
+        text-align: left; 
+    }
+
+    .product-details dt {
+        font-weight: bold;
+    }
+
+    .product-details dd {
+        margin-bottom: 10px;
+    }
+
+    .actions {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+    }
+</style>
+
+<div class="container">
+    <h2>Detalhes do Produto</h2>
+
+    <dl class="product-details">
+        <dt>ID:</dt>
+        <dd>{{ produto.id }}</dd>
+
+        <dt>Nome:</dt>
+        <dd>{{ produto.nome }}</dd>
+
+        <dt>Descrição:</dt>
+        <dd>{{ produto.descricao }}</dd>
+
+        <dt>Preço:</dt>
+        <dd>{{ produto.preco }}</dd>
+
+        <dt>Stock:</dt>
+        <dd>{{ produto.stock }}</dd>
+
+        <dt>Categoria:</dt>
+        <dd>{{ produto.categoria }}</dd>
+
+        
+    </dl>
+
+    <div class="actions">
+        <button>EDITAR</button>
+        <button>REMOVER</button>
+        <button onclick="window.history.back();">VOLTAR</button> 
+    </div>
+</div>
+{% endblock %}

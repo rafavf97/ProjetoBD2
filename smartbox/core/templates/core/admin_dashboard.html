@@ -1,73 +1,54 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - SmartBox</title>
-    <style>
-        body {
-            background-color: #eee;
-            font-family: Arial, sans-serif;
-            text-align: center;
-        }
-        .container {
-            width: 80%;
-            margin: 50px auto;
-            background: #6ecff6;
-            padding: 20px;
-            border-radius: 10px;
-        }
-        .logo {
-            font-size: 30px;
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-        }
-        .btn-logout {
-            background: white;
-            border: 1px solid black;
-            padding: 5px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            padding: 20px;
-        }
-        .grid button {
-            padding: 20px;
-            border: 1px solid black;
-            background: white;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 5px;
-        }
-        .grid button:hover {
-            background: #ddd;
-        }
-    </style>
-</head>
-<body>
-    <div class="logo">
-        <span>SMARTBOX | ADMIN CENTER</span>
-        <a href="{% url 'logout' %}">
-            <button class="btn-logout">LOGOUT</button>
-        </a>
+{% extends 'core/base.html' %}
+
+{% block title %}Admin Dashboard - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #eee;
+        font-family: Arial, sans-serif;
+        text-align: center;
+    }
+  .container {
+        width: 80%;
+        margin: 50px auto;
+        background: #6ecff6;
+        padding: 20px;
+        border-radius: 10px;
+    }
+  .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* Define 3 colunas com largura igual */
+        gap: 20px;
+        padding: 20px;
+    }
+  .grid a {  /* Remove o sublinhado dos links */
+        text-decoration: none;
+    }
+  .grid button {
+        padding: 20px;
+        border: 1px solid black;
+        background: white;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 5px;
+        width: 100%; /* Faz com que os botões ocupem toda a largura da célula da grade */
+    }
+  .grid button:hover {
+        background: #ddd;
+    }
+</style>
+
+<div class="container">
+    <h1>SMARTBOX | ADMIN CENTER</h1>
+    <div class="grid">
+        <a href="{% url 'gerir_user' %}"><button>UTILIZADORES</button></a>
+        <button>ENCOMENDAS</button>
+        <button>FATURAÇÃO</button>
+        <button>VENDAS</button>
+        <button>PEDIDOS</button>
+        <a href="{% url 'gerir_produtos' %}"><button>PRODUTOS</button></a>
     </div>
-    <div class="container">
-        <div class="grid">
-            <a href="{% url 'gerir_user' %}"><button>UTILIZADORES</button></a>
-            <button>ENCOMENDAS</button>
-            <button>FATURAÇÃO</button>
-            <button>VENDAS</button>
-            <button>PEDIDOS</button>
-            <button>PRODUTOS</button>
-        </div>
-    </div>
-</body>
-</html>
+</div>
+{% endblock %}
