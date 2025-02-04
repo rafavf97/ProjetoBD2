@@ -238,3 +238,23 @@ def apagar_utilizador(request, user_id):
     # Após apagar, redireciona para a página de gestão de utilizadores
     return redirect("gerir_user")
 
+def editar_utilizador(request, user_id):
+    """Atualiza os dados do utilizador com o procedimento armazenado"""
+    user = get_object_or_404(Cliente, id=user_id)
+
+    if request.method == "POST":
+        nome = request.POST.get("nome")
+        email = request.POST.get("email")
+        password = request.POST.get("password")
+        telefone = request.POST.get("telefone")
+        nif = request.POST.get("nif")
+        endereco = request.POST.get("endereco")
+
+        with connection.cursor() as cursor:
+            cursor.execute("CALL p_atualizar_cliente(%s, %s, %s, %s, %s, %s, %s)", 
+                           [user_id, nome, email, password, telefone, nif, endereco])
+
+        # Redireciona para a página de detalhes do utilizador atualizado
+        return redirect("detalhes_user_admin", user_id=user_id)
+
+    return render(request, "core/detalhes_user_admin.html", {"user": user})

@@ -43,13 +43,12 @@
 
     .buttons {
         display: flex;
-        flex-direction: column;
-        align-items: center;
+        justify-content: center;
         gap: 15px;
         margin-top: 20px;
     }
 
-    .buttons a {
+    .buttons button, .buttons a {
         text-decoration: none;
         background-color: #4a4a4a;
         color: white;
@@ -59,9 +58,12 @@
         text-align: center;
         font-size: 16px;
         font-weight: bold;
+        border: none;
+        cursor: pointer;
+        display: inline-block;
     }
 
-    .buttons a:hover {
+    .buttons button:hover, .buttons a:hover {
         background-color: #333;
     }
 </style>
@@ -69,35 +71,38 @@
 <div class="container">
     <h2>UTILIZADOR ID: {{ user.id }}</h2>
 
-    <table class="info-table">
-        <tr>
-            <th>Email</th>
-            <td>{{ user.email }}</td>
-            <th>Telefone</th>
-            <td>{{ user.telefone }}</td>
-        </tr>
-        <tr>
-            <th>Nome</th>
-            <td>{{ user.nome }}</td>
-            <th>NIF</th>
-            <td>{{ user.nif }}</td>
-        </tr>
-        <tr>
-            <th>Senha</th>
-            <td>{{ user.password }}</td>
-            <th>Endereço</th>
-            <td>{{ user.endereco }}</td>
-        </tr>
-    </table>
+    <form method="POST" action="{% url 'editar_utilizador' user.id %}">
+        {% csrf_token %}
+        <table class="info-table">
+            <tr>
+                <th>Email</th>
+                <td><input type="email" name="email" value="{{ user.email }}" required></td>
+                <th>Telefone</th>
+                <td><input type="text" name="telefone" value="{{ user.telefone }}" required></td>
+            </tr>
+            <tr>
+                <th>Nome</th>
+                <td><input type="text" name="nome" value="{{ user.nome }}" required></td>
+                <th>NIF</th>
+                <td><input type="text" name="nif" value="{{ user.nif }}" required></td>
+            </tr>
+            <tr>
+                <th>Senha</th>
+                <td><input type="text" name="password" value="{{ user.password }}" required></td>
+                <th>Endereço</th>
+                <td><input type="text" name="endereco" value="{{ user.endereco }}" required></td>
+            </tr>
+        </table>
 
-    <div class="buttons">
-        <a href="#">EDITAR UTILIZADOR</a>
-        <a href="{% url 'apagar_utilizador' user.id %}" onclick="return confirm('Tem certeza que deseja apagar este utilizador?')" class="delete-btn">
-            APAGAR UTILIZADOR
-        </a>
-        <a href="#">VER ENCOMENDAS</a>
-        <a href="{% url 'gerir_user' %}">VOLTAR</a>
-    </div>
+        <div class="buttons">
+            <button type="submit">GUARDAR ALTERAÇÕES</button>
+            <a href="{% url 'apagar_utilizador' user.id %}" onclick="return confirm('Tem certeza que deseja apagar este utilizador?')">
+                APAGAR UTILIZADOR
+            </a>
+            <a href="#">VER ENCOMENDAS</a>
+            <a href="{% url 'gerir_user' %}">VOLTAR</a>
+        </div>
+    </form>
 </div>
 
 {% endblock %}
