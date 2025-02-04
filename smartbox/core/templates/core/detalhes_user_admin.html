@@ -1,2 +1,7 @@
-<h1>Pagina GERIR USER!</h1>
-<a href="{% url 'admin_dashboard' %}">VOLTAR AO ADMIN DASHBOARD</a>
+{% extends 'core/base.html' %}
+
+{% block title %}Detalhes do Utilizador{% endblock %}
+
+{% block content %}
+    <h1>Detalhes de {{ nome }}</h1>
+{% endblock %}

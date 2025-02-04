@@ -211,6 +211,17 @@
         })
         .catch(error => console.error("Erro na pesquisa:", error));
     });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".details-button").forEach(button => {
+            button.addEventListener("click", function() {
+                let userId = this.dataset.userId;
+                if (userId) {
+                    window.location.href = `/detalhes_user_admin/${userId}/`;
+                }
+            });
+        });
+    });
     
     function preencherTabela(clientes) {
         let tableBody = document.querySelector("tbody");
@@ -226,9 +237,7 @@
                 <td>${cliente.nif}</td>
                 <td>${cliente.endereco}</td>
                 <td>
-                    <button data-user-id="${cliente.id}" 
-                            data-details-url="/detalhes_user_admin/${cliente.id}/"
-                            class="details-button">+</button>
+                    <button data-user-id="{{ core_cliente.id }}" class="details-button">+</button>
                 </td>
             </tr>`;
             tableBody.innerHTML += row;

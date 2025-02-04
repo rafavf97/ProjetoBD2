@@ -87,8 +87,13 @@ def gerir_user(request):
     clientes = Cliente.objects.all()
     return render(request, 'core/gerir_user.html', {'clientes': clientes})
 
-def detalhes_user_admin(request):
-    return render(request, "core/detalhes_user_admin.html")
+from django.shortcuts import render, get_object_or_404
+from core.models import Cliente
+
+def detalhes_user_admin(request, user_id):
+    cliente = get_object_or_404(Cliente, id=user_id)
+    return render(request, "core/detalhes_user_admin.html", {"nome": cliente.nome})
+
 
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
