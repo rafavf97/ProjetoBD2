@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SMARTBO</title>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+      border: 1px solid #ccc;
+    }
+
+    .dados-pessoais, .encomendas, .pagamento {
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input[type="email"],
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .mb-way {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SMARTBO</h1>
+
+    <div class="dados-pessoais">
+      <h2>Dados Pessoais</h2>
+      <form>
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email">
+
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome">
+
+        <label for="senha">Senha:</label>
+        <input type="password" id="senha" name="senha">
+
+        <label for="telefone">Telefone:</label>
+        <input type="tel" id="telefone" name="telefone">
+
+        <label for="nif">NIF:</label>
+        <input type="text" id="nif" name="nif">
+
+        <label for="endereco">Endereço:</label>
+        <input type="text" id="endereco" name="endereco">
+
+        <button type="submit">Editar os meus dados pessoais</button>
+      </form>
+    </div>
+
+    <div class="encomendas">
+      <h2>As minhas encomendas</h2>
+      <ul>
+        <li>Encomenda 1</li>
+        <li>Encomenda 2</li>
+      </ul>
+    </div>
+
+    <div class="pagamento">
+      <h2>MB WAY</h2>
+      <div class="mb-way">
+        <img src="mbway.png" alt="MB WAY logo">
+        <p>O pagamento será feito através do serviço MB WAY ligado ao seu número de telefone.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
