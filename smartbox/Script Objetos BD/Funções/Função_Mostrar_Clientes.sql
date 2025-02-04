@@ -20,5 +20,5 @@ $$;
 DROP FUNCTION f_listar_clientes;
 
 
-SELECT * FROM f_listar_clientes();
+SELECT * FROM f_listar_clientes() ORDER BY id_cliente ASC;
 --FIM FUNÇÃO MOSTRAR TODOS OS CLIENTES

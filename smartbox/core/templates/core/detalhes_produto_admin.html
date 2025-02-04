@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Detalhes do Produto - SmartBox{% endblock %}
+{% block title %}Produto {{ produto.id }}{% endblock %}
 
 {% block content %}
 <style>
@@ -9,62 +9,100 @@
         padding: 20px;
         border-radius: 20px;
         margin: 20px auto;
-        width: 90%;
-        max-width: 800px; 
+        width: 80%;
+        max-width: 900px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         text-align: center;
     }
 
-    .product-details {
-        margin-top: 20px;
-        text-align: left; 
+    h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
     }
 
-    .product-details dt {
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background-color: white;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .info-table th, .info-table td {
+        border: 1px solid #000;
+        padding: 12px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .info-table th {
+        background-color: #4fb8d6;
         font-weight: bold;
     }
 
-    .product-details dd {
-        margin-bottom: 10px;
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
     }
 
-    .actions {
-        margin-top: 20px;
-        display: flex;
-        justify-content: center;
-        gap: 20px;
+    .buttons button, .buttons a {
+        text-decoration: none;
+        background-color: #4a4a4a;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 200px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        display: inline-block;
+    }
+
+    .buttons button:hover, .buttons a:hover {
+        background-color: #333;
     }
 </style>
 
 <div class="container">
-    <h2>Detalhes do Produto</h2>
+    <h2>PRODUTO ID: {{ produto.id }}</h2>
 
-    <dl class="product-details">
-        <dt>ID:</dt>
-        <dd>{{ produto.id }}</dd>
+    <form method="POST" action="{% url 'editar_produto' produto.id %}">
+        {% csrf_token %}
+        <table class="info-table">
+            <tr>
+                <th>Nome</th>
+                <td><input type="text" name="nome" value="{{ produto.nome }}" required></td>
+                <th>Quantidade Disponível</th>
+                <td><input type="text" name="quantidade_disponivel" value="{{ produto.quantidade_disponivel }}" required></td>
+            </tr>
+            <tr>
+                <th>Descrição</th>
+                <td><input type="text" name="descricao" value="{{ produto.descricao }}" required></td>
+                <th>Quantidade Reservada</th>
+                <td><input type="text" name="quantidade_reservada" value="{{ produto.quantidade_reservada }}" required></td>
+            </tr>
+            <tr>
+                <th>Preço Compra</th>
+                <td><input type="text" name="preco_compra" value="{{ produto.preco_compra }}" required></td>
+                <th>Preço Venda</th>
+                <td><input type="text" name="preco_venda" value="{{ produto.preco_venda }}" required></td>
+            </tr>
+        </table>
 
-        <dt>Nome:</dt>
-        <dd>{{ produto.nome }}</dd>
-
-        <dt>Descrição:</dt>
-        <dd>{{ produto.descricao }}</dd>
-
-        <dt>Preço:</dt>
-        <dd>{{ produto.preco }}</dd>
-
-        <dt>Stock:</dt>
-        <dd>{{ produto.stock }}</dd>
-
-        <dt>Categoria:</dt>
-        <dd>{{ produto.categoria }}</dd>
-
-        
-    </dl>
-
-    <div class="actions">
-        <button>EDITAR</button>
-        <button>REMOVER</button>
-        <button onclick="window.history.back();">VOLTAR</button> 
-    </div>
+        <div class="buttons">
+            <button type="submit">GUARDAR ALTERAÇÕES</button>
+            <a href="{% url 'apagar_produto' produto.id %}" onclick="return confirm('Tem certeza que deseja apagar este produto?')">
+                APAGAR PRODUTO
+            </a>
+            <a href="{% url 'gerir_produtos' %}" style="margin-top: 15px;">VOLTAR</a>
+        </div>
+    </form>
 </div>
+
 {% endblock %}

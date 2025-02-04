@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 from .views import login_view, admin_dashboard, cliente_dashboard, criar_conta, recuperar_senha, gerir_user, detalhes_user_admin, pesquisar_utilizador, apagar_utilizador, editar_utilizador
 from django.contrib.auth import views as auth_views
-from core.views import pesquisar_utilizador, pesquisar_produto
+from core.views import pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
 from django.urls import path
 
 urlpatterns = [
@@ -23,4 +23,6 @@ urlpatterns = [
     path('pesquisar_produto/', pesquisar_produto, name='pesquisar_produto'),
     path('apagar_utilizador/<int:user_id>/', apagar_utilizador, name='apagar_utilizador'),
     path('editar_utilizador/<int:user_id>/', editar_utilizador, name='editar_utilizador'),
+    path('apagar_produto/<int:produto_id>/', apagar_produto, name='apagar_produto'),
+    path('editar_produto/<int:produto_id>/', editar_produto, name='editar_produto'),
 ]

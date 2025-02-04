@@ -13,7 +13,7 @@
         max-width: 1200px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         text-align: center;
-        overflow: hidden; /* Garante que o conteúdo não vaze do container */
+        overflow: hidden;
     }
 
     .header {
@@ -28,10 +28,6 @@
         font-size: 28px;
     }
 
-    .header button:hover {
-        background-color: #ddd;
-    }
-
     .actions {
         margin: 20px 0;
         display: flex;
@@ -39,7 +35,7 @@
         gap: 20px;
     }
 
-    .actions button {
+    .actions button, .actions input {
         background-color: white;
         border: 2px solid #000;
         border-radius: 10px;
@@ -52,26 +48,26 @@
         background-color: #ddd;
     }
 
-    .user-list {
-        overflow-x: auto; /* Barra de rolagem horizontal se necessário */
-        overflow-y: auto; /* Barra de rolagem vertical se necessário */
-        max-height: 500px; /* Altura máxima da tabela */
+    .product-list {
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 500px;
     }
 
     table {
         width: 100%;
         border-collapse: collapse;
         margin-top: 20px;
-        table-layout: fixed; /* Largura fixa para as colunas */
+        table-layout: fixed;
     }
 
     th, td {
         border: 1px solid #000;
         padding: 10px;
         text-align: left;
-        word-wrap: break-word; /* Quebra palavras longas */
-        overflow: hidden; /* Esconde texto que excede a célula */
-        max-width: 200px; /* Largura máxima para as colunas */
+        word-wrap: break-word;
+        overflow: hidden;
+        max-width: 200px;
     }
 
     th {
@@ -89,7 +85,7 @@
     <h2>GERIR PRODUTOS</h2>
 
     <div class="actions">
-        <button id="create-product-button">CRIAR NOVO PRODUTO</button> 
+        <button id="create-product-button">CRIAR NOVO PRODUTO</button>
         <input type="text" id="search-product" placeholder="Pesquisar produto...">
     </div>
 
@@ -118,12 +114,7 @@
                     <td>{{ core_produto.preco_compra }}</td>
                     <td>{{ core_produto.preco_venda }}</td> 
                     <td>
-                        <button
-                            data-product-id="{{ core_produto.id }}"
-                            data-details-url="{% url 'detalhes_produto_admin' core_produto.id %}" 
-                            class="details-button">
-                            +
-                        </button>
+                        <button data-product-id="{{ core_produto.id }}" class="details-button">+</button>
                     </td>
                 </tr>
                 {% endfor %}
@@ -133,7 +124,6 @@
 </div>
 
 <script>
-    // JavaScript (adaptado de gerir_user.html)
     const homeButton = document.querySelector('#home-button');
     if (homeButton) {
         homeButton.addEventListener('click', () => {
@@ -151,48 +141,66 @@
     const createProductButton = document.querySelector('#create-product-button');
     if (createProductButton) {
         createProductButton.addEventListener('click', () => {
-            window.location.href = "{% url 'criar_produto' %}"; // Substitua pela URL correta
+            window.location.href = "{% url 'criar_produto' %}";
         });
-    } // TIRAR CHAVETAS QUANDO TIVER FUNÇÃO CRIAR PRODUTOS
+    }
 
-    document.getElementById("search-product").addEventListener("input", function () {
-        let query = this.value.trim();
+    document.getElementById("search-product").addEventListener("input", function() {
+        let searchQuery = this.value.trim();
 
-        fetch(`/pesquisar_produto/?query=${query}`)
+        fetch(`/pesquisar_produto/?query=${searchQuery}`)
             .then(response => response.json())
             .then(produtos => {
-                let tbody = document.querySelector("tbody");
-                tbody.innerHTML = ""; // Limpa a tabela antes de adicionar os resultados
+                let tableBody = document.querySelector("tbody");
+                tableBody.innerHTML = "";
 
-                produtos.forEach(produto => {
-                    let row = `<tr>
-                        <td>${produto.id}</td>
-                        <td>${produto.nome}</td>
-                        <td>${produto.descricao}</td>
-                        <td>${produto.quantidade_disponivel}</td>
-                        <td>${produto.quantidade_reservada}</td>
-                        <td>${produto.preco_compra}</td>
-                        <td>${produto.preco_venda}</td>
-                        <td>
-                            <button data-product-id="${produto.id}" 
-                                    data-details-url="/detalhes_produto_admin/${produto.id}" 
-                                    class="details-button">
-                                +
-                            </button>
-                        </td>
-                    </tr>`;
-                    tbody.innerHTML += row;
-                });
-            });
+                if (produtos.length === 0 && searchQuery === "") {
+                    fetch(`/pesquisar_produto/?query=todos`)
+                        .then(response => response.json())
+                        .then(data => preencherTabela(data));
+                } else {
+                    preencherTabela(produtos);
+                }
+            })
+            .catch(error => console.error("Erro na pesquisa:", error));
     });
 
-    const detailButtons = document.querySelectorAll('.details-button');
-    detailButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const productId = button.dataset.productId; // Note que agora é productId
-            const detailsUrl = button.dataset.detailsUrl;
-            window.location.href = detailsUrl;
+    function preencherTabela(produtos) {
+        let tableBody = document.querySelector("tbody");
+        tableBody.innerHTML = "";
+
+        produtos.forEach(produto => {
+            let row = `<tr>
+                <td>${produto.id}</td>
+                <td>${produto.nome}</td>
+                <td>${produto.descricao}</td>
+                <td>${produto.quantidade_disponivel}</td>
+                <td>${produto.quantidade_reservada}</td>
+                <td>${produto.preco_compra}</td>
+                <td>${produto.preco_venda}</td>
+                <td>
+                    <button data-product-id="${produto.id}" class="details-button">+</button>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
         });
+
+        atualizarBotoesDetalhes();
+    }
+
+    function atualizarBotoesDetalhes() {
+        document.querySelectorAll(".details-button").forEach(button => {
+            button.addEventListener("click", function() {
+                let productId = this.dataset.productId;
+                if (productId) {
+                    window.location.href = `/detalhes_produto_admin/${productId}/`;
+                }
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        atualizarBotoesDetalhes();
     });
 </script>
 {% endblock %}
