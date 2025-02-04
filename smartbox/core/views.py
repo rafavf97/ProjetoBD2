@@ -13,14 +13,12 @@ from django.utils import timezone
 from django.db import connection
 from django.http import JsonResponse
 from django.db import connection
+from django.shortcuts import render, get_object_or_404
+from core.models import Cliente
 
 # Create your views here.
 
-'''def listar_fornecedores(request):
-    """View para listar fornecedores do MongoDB."""
-    fornecedores = get_all_fornecedores()
-    return JsonResponse(fornecedores, safe=False)'''
-
+#TESTES LIGAÇÕES POSTGRESL E MONGODB
 def listar_fornecedores(request):
     """View para listar fornecedores do MongoDB com conversão de ObjectId."""
     fornecedores = get_all_fornecedores()
@@ -33,6 +31,10 @@ def listar_fornecedores(request):
     return JsonResponse(fornecedores, safe=False)
 
 
+#FIM TESTES LIGAÇÕES POSTGRESL E MONGODB
+
+
+#LOGIN E LOGOUT
 def login_view(request):
     if request.method == "POST":
         email = request.POST["email"]
@@ -72,23 +74,47 @@ def login_view(request):
 
     return render(request, "core/login.html")
 
-def admin_dashboard(request):
-    return render(request, "core/admin_dashboard.html")
+def logout_view(request):
+    logout(request)  # Isso fará o logout do usuário
+    return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
 
-def cliente_dashboard(request):
-    return render(request, "core/cliente_dashboard.html")
+#FIM LOGIN E LOGOUT
 
-from django.shortcuts import render, get_object_or_404
-from core.models import Cliente
-
+#ADMIN DASHBOARD
 def detalhes_user_admin(request, user_id):
     user = get_object_or_404(Cliente, id=user_id)
     return render(request, "core/detalhes_user_admin.html", {"user": user})
 
+def admin_dashboard(request):
+    clientes = listar_clientes()
+    return render(request, "core/admin_dashboard.html", {"clientes": clientes})
 
-def logout_view(request):
-    logout(request)  # Isso fará o logout do usuário
-    return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
+#FIM ADMIN DASHBOARD
+
+#CLIENTE DASHBOARD
+def cliente_dashboard(request):
+    return render(request, "core/cliente_dashboard.html")
+
+def recuperar_senha(request):
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        nova_senha = request.POST.get('nova_senha')
+        confirmar_senha = request.POST.get('confirmar_senha')
+
+        if nova_senha != confirmar_senha:
+            messages.error(request, "As senhas não coincidem.")
+            return render(request, 'core/recuperar_senha.html')
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT f_alterar_senha(%s, %s)", [email, nova_senha])
+            messages.success(request, "Senha alterada com sucesso! Faça login com a nova senha.")
+            '''return redirect('login')'''
+        except Exception as e:
+            messages.error(request, f"Erro: {e}")
+            return render(request, 'core/recuperar_senha.html')
+
+    return render(request, 'core/recuperar_senha.html')
 
 def criar_conta(request):
     origem = request.GET.get("origem", "login")  # Se não houver origem, assume "login"
@@ -117,31 +143,9 @@ def criar_conta(request):
 
     return render(request, "core/criar_conta.html", {"origem": origem})
 
-def recuperar_senha(request):
-    if request.method == 'POST':
-        email = request.POST.get('email')
-        nova_senha = request.POST.get('nova_senha')
-        confirmar_senha = request.POST.get('confirmar_senha')
+#FIM CLIENTE DASHBOARD
 
-        if nova_senha != confirmar_senha:
-            messages.error(request, "As senhas não coincidem.")
-            return render(request, 'core/recuperar_senha.html')
-
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT f_alterar_senha(%s, %s)", [email, nova_senha])
-            messages.success(request, "Senha alterada com sucesso! Faça login com a nova senha.")
-            '''return redirect('login')'''
-        except Exception as e:
-            messages.error(request, f"Erro: {e}")
-            return render(request, 'core/recuperar_senha.html')
-
-    return render(request, 'core/recuperar_senha.html')
-
-def admin_dashboard(request):
-    clientes = listar_clientes()
-    return render(request, "core/admin_dashboard.html", {"clientes": clientes})
-
+#PRODUTOS
 def listar_produtos():
     """Chama a função do PostgreSQL para listar os produtos ordenados pelo ID."""
     try:
@@ -190,6 +194,60 @@ def criar_produto(request):
 
     return render(request, 'core/criar_produto.html')
 
+def pesquisar_produto(request):
+    query = request.GET.get('query', '').strip()
+    print(f"🔍 Buscando produtos com o nome: {query}")
+
+    with connection.cursor() as cursor:
+        if query == "" or query.lower() == "todos":
+            cursor.execute("SELECT * FROM f_listar_produtos() ORDER BY id_p ASC")
+        else:
+            cursor.execute("SELECT * FROM f_ler_produto(%s)", [query])
+
+        rows = cursor.fetchall()
+
+    print(f"📌 Produtos retornados do banco: {rows}")  # <-- Verifica se há resultados
+
+    produtos = [
+        {
+            "id": row[0], "nome": row[1], "descricao": row[2],
+            "quantidade_disponivel": row[3], "quantidade_reservada": row[4],
+            "preco_compra": row[5], "preco_venda": row[6]
+        } for row in rows
+    ]
+
+    return JsonResponse(produtos, safe=False)
+
+def apagar_produto(request, produto_id):
+    """Apaga um produto pelo ID usando o procedimento p_apagar_produto."""
+    with connection.cursor() as cursor:
+        cursor.execute("CALL p_apagar_produto(%s)", [produto_id])
+
+    return redirect('gerir_produtos')
+
+def editar_produto(request, produto_id):
+    """Atualiza um produto pelo ID usando p_atualizar_produto."""
+    if request.method == 'POST':
+        nome = request.POST.get('nome')
+        descricao = request.POST.get('descricao')
+        quantidade_disponivel = request.POST.get('quantidade_disponivel')
+        quantidade_reservada = request.POST.get('quantidade_reservada')
+        preco_compra = request.POST.get('preco_compra')
+        preco_venda = request.POST.get('preco_venda')
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "CALL p_atualizar_produto(%s, %s, %s, %s, %s, %s, %s)",
+                [produto_id, nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda]
+            )
+
+        return redirect('detalhes_produto_admin', produto_id=produto_id)
+    
+    return render(request, 'core/detalhes_produto_admin.html', {'produto_id': produto_id})
+
+#FIM PRODUTOS
+
+#CLIENTES ADMIN
 def listar_clientes():
     """Chama a função do PostgreSQL para listar os clientes ordenados por ID."""
     with connection.cursor() as cursor:
@@ -229,32 +287,6 @@ def pesquisar_utilizador(request):
 
     return JsonResponse(clientes, safe=False)
 
-
-def pesquisar_produto(request):
-    query = request.GET.get('query', '').strip()
-    print(f"🔍 Buscando produtos com o nome: {query}")
-
-    with connection.cursor() as cursor:
-        if query == "" or query.lower() == "todos":
-            cursor.execute("SELECT * FROM f_listar_produtos() ORDER BY id_p ASC")
-        else:
-            cursor.execute("SELECT * FROM f_ler_produto(%s)", [query])
-
-        rows = cursor.fetchall()
-
-    print(f"📌 Produtos retornados do banco: {rows}")  # <-- Verifica se há resultados
-
-    produtos = [
-        {
-            "id": row[0], "nome": row[1], "descricao": row[2],
-            "quantidade_disponivel": row[3], "quantidade_reservada": row[4],
-            "preco_compra": row[5], "preco_venda": row[6]
-        } for row in rows
-    ]
-
-    return JsonResponse(produtos, safe=False)
-
-
 def apagar_utilizador(request, user_id):
     """Executa o procedimento no PostgreSQL para apagar um utilizador"""
     with connection.cursor() as cursor:
@@ -284,29 +316,4 @@ def editar_utilizador(request, user_id):
 
     return render(request, "core/detalhes_user_admin.html", {"user": user})
 
-def apagar_produto(request, produto_id):
-    """Apaga um produto pelo ID usando o procedimento p_apagar_produto."""
-    with connection.cursor() as cursor:
-        cursor.execute("CALL p_apagar_produto(%s)", [produto_id])
-
-    return redirect('gerir_produtos')
-
-def editar_produto(request, produto_id):
-    """Atualiza um produto pelo ID usando p_atualizar_produto."""
-    if request.method == 'POST':
-        nome = request.POST.get('nome')
-        descricao = request.POST.get('descricao')
-        quantidade_disponivel = request.POST.get('quantidade_disponivel')
-        quantidade_reservada = request.POST.get('quantidade_reservada')
-        preco_compra = request.POST.get('preco_compra')
-        preco_venda = request.POST.get('preco_venda')
-
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "CALL p_atualizar_produto(%s, %s, %s, %s, %s, %s, %s)",
-                [produto_id, nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda]
-            )
-
-        return redirect('detalhes_produto_admin', produto_id=produto_id)
-    
-    return render(request, 'core/detalhes_produto_admin.html', {'produto_id': produto_id})
+#FIM CLIENTE ADMIN
