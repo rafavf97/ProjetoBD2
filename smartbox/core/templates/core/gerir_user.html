@@ -185,7 +185,7 @@
     const createUserButton = document.querySelector('#create-user-button');
     if (createUserButton) {
         createUserButton.addEventListener('click', () => {
-            window.location.href = "{% url 'criar_conta' %}";
+            window.location.href = "{% url 'criar_conta' %}?origem=admin";
         });
     }
     

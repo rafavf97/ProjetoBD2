@@ -95,6 +95,8 @@ def logout_view(request):
     return redirect('login')  # Redireciona para a página de login ou para outra página que você desejar
 
 def criar_conta(request):
+    origem = request.GET.get("origem", "login")  # Se não houver origem, assume "login"
+
     if request.method == "POST":
         nome = request.POST.get("nome")
         email = request.POST.get("email")
@@ -113,9 +115,11 @@ def criar_conta(request):
         with connection.cursor() as cursor:
             cursor.execute("CALL p_criar_cliente(%s, %s, %s, %s, %s, %s)", [nome, email, password, telefone, nif, endereco])
 
-        return redirect("login")  # Redireciona para login após sucesso
+        if origem == "admin":
+            return redirect("gerir_user")
+        return redirect("login")
 
-    return render(request, "core/criar_conta.html")
+    return render(request, "core/criar_conta.html", {"origem": origem})
 
 def recuperar_senha(request):
     if request.method == 'POST':
