@@ -91,8 +91,8 @@ from django.shortcuts import render, get_object_or_404
 from core.models import Cliente
 
 def detalhes_user_admin(request, user_id):
-    cliente = get_object_or_404(Cliente, id=user_id)
-    return render(request, "core/detalhes_user_admin.html", {"nome": cliente.nome})
+    user = get_object_or_404(Cliente, id=user_id)
+    return render(request, "core/detalhes_user_admin.html", {"user": user})
 
 
 def logout_view(request):

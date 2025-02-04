@@ -1,7 +1,101 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Detalhes do Utilizador{% endblock %}
+{% block title %}Utilizador {{ user.id }}{% endblock %}
 
 {% block content %}
-    <h1>Detalhes de {{ nome }}</h1>
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 80%;
+        max-width: 900px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background-color: white;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .info-table th, .info-table td {
+        border: 1px solid #000;
+        padding: 12px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .info-table th {
+        background-color: #4fb8d6;
+        font-weight: bold;
+    }
+
+    .buttons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .buttons a {
+        text-decoration: none;
+        background-color: #4a4a4a;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 200px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .buttons a:hover {
+        background-color: #333;
+    }
+</style>
+
+<div class="container">
+    <h2>UTILIZADOR ID: {{ user.id }}</h2>
+
+    <table class="info-table">
+        <tr>
+            <th>Email</th>
+            <td>{{ user.email }}</td>
+            <th>Telefone</th>
+            <td>{{ user.telefone }}</td>
+        </tr>
+        <tr>
+            <th>Nome</th>
+            <td>{{ user.nome }}</td>
+            <th>NIF</th>
+            <td>{{ user.nif }}</td>
+        </tr>
+        <tr>
+            <th>Senha</th>
+            <td>{{ user.password }}</td>
+            <th>Endereço</th>
+            <td>{{ user.endereco }}</td>
+        </tr>
+    </table>
+
+    <div class="buttons">
+        <a href="#">EDITAR UTILIZADOR</a>
+        <a href="#">APAGAR UTILIZADOR</a>
+        <a href="#">VER ENCOMENDAS</a>
+        <a href="{% url 'gerir_user' %}">VOLTAR</a>
+    </div>
+</div>
+
 {% endblock %}

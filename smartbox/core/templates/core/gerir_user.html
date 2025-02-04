@@ -28,10 +28,6 @@
         font-size: 28px;
     }
 
-  .header button:hover {
-        background-color: #ddd;
-    }
-
   .actions {
         margin: 20px 0;
         display: flex;
@@ -39,7 +35,7 @@
         gap: 20px;
     }
 
-  .actions button {
+  .actions button, .actions input {
         background-color: white;
         border: 2px solid #000;
         border-radius: 10px;
@@ -53,65 +49,31 @@
     }
 
   .user-list {
-        overflow-x: auto; /* Barra de rolagem horizontal se necessário */
-        overflow-y: auto; /* Barra de rolagem vertical se necessário */
-        max-height: 500px; /* Altura máxima da tabela */
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 500px;
     }
 
     table {
         width: 100%;
         border-collapse: collapse;
         margin-top: 20px;
-        table-layout: fixed; /* Largura fixa para as colunas */
+        table-layout: fixed;
     }
 
     th, td {
         border: 1px solid #000;
         padding: 10px;
         text-align: left;
-        word-wrap: break-word; /* Quebra palavras longas */
-        overflow: hidden; /* Esconde texto que excede a célula */
-        max-width: 200px; /* Largura máxima para as colunas */
+        word-wrap: break-word;
+        overflow: hidden;
+        max-width: 200px;
     }
 
     th {
         background-color: #4fb8d6;
         font-size: 14px;
         text-transform: uppercase;
-    }
-
-  .user-card { /* Não está sendo usado, pode remover se quiser */
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border: 2px solid #000;
-        border-radius: 10px;
-        background-color: #fff;
-        padding: 10px;
-        margin-bottom: 10px;
-    }
-
-  .user-card span { /* Não está sendo usado, pode remover se quiser */
-        font-size: 14px;
-    }
-
-  .user-card button { /* Não está sendo usado, pode remover se quiser */
-        background-color: white;
-        border: 2px solid #000;
-        border-radius: 50%;
-        padding: 5px 15px;
-        cursor: pointer;
-        font-size: 18px;
-        font-weight: bold;
-    }
-
-  .user-card button:hover { /* Não está sendo usado, pode remover se quiser */
-        background-color: #ddd;
-    }
-
-  .scroll-container { /* Não está sendo usado, pode remover se quiser */
-        max-height: 300px;
-        overflow-y: auto;
     }
 </style>
 
@@ -124,8 +86,7 @@
 
     <div class="actions">
         <button id="create-user-button">CRIAR NOVO UTILIZADOR</button>
-        <input type="text" id="search-user" placeholder="Pesquisar Utilizador..." 
-           style="padding: 10px; border-radius: 5px; border: 1px solid #000;">
+        <input type="text" id="search-user" placeholder="Pesquisar Utilizador...">
     </div>
 
     <div class="user-list">
@@ -153,12 +114,7 @@
                     <td>{{ core_cliente.nif }}</td>
                     <td>{{ core_cliente.endereco }}</td>
                     <td>
-                        <button 
-                            data-user-id="{{ core_cliente.id }}"
-                            data-details-url="{% url 'detalhes_user_admin' core_cliente.id %}"
-                            class="details-button">
-                            +
-                        </button>
+                        <button data-user-id="{{ core_cliente.id }}" class="details-button">+</button>
                     </td>
                 </tr>
                 {% endfor %}
@@ -168,6 +124,7 @@
 </div>
 
 <script>
+
     const homeButton = document.querySelector('#home-button');
     if (homeButton) {
         homeButton.addEventListener('click', () => {
@@ -188,45 +145,31 @@
             window.location.href = "{% url 'criar_conta' %}?origem=admin";
         });
     }
-    
+
     document.getElementById("search-user").addEventListener("input", function() {
-        let searchQuery = this.value.trim(); // Captura o valor digitado
-    
+        let searchQuery = this.value.trim();
+
         fetch(`/pesquisar_utilizador/?query=${searchQuery}`)
-        .then(response => response.json())
-        .then(data => {
-            let tableBody = document.querySelector("tbody");
-            tableBody.innerHTML = ""; // Limpa a tabela
-    
-            if (data.length === 0 && searchQuery === "") {
-                // Se a pesquisa estiver vazia, recarrega a lista completa
-                fetch(`/pesquisar_utilizador/?query=todos`)
-                .then(response => response.json())
-                .then(data => {
-                    preencherTabela(data);
-                });
-            } else {
-                preencherTabela(data);
-            }
-        })
-        .catch(error => console.error("Erro na pesquisa:", error));
+            .then(response => response.json())
+            .then(clientes => {
+                let tableBody = document.querySelector("tbody");
+                tableBody.innerHTML = "";
+
+                if (clientes.length === 0 && searchQuery === "") {
+                    fetch(`/pesquisar_utilizador/?query=todos`)
+                        .then(response => response.json())
+                        .then(data => preencherTabela(data));
+                } else {
+                    preencherTabela(clientes);
+                }
+            })
+            .catch(error => console.error("Erro na pesquisa:", error));
     });
 
-    document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll(".details-button").forEach(button => {
-            button.addEventListener("click", function() {
-                let userId = this.dataset.userId;
-                if (userId) {
-                    window.location.href = `/detalhes_user_admin/${userId}/`;
-                }
-            });
-        });
-    });
-    
     function preencherTabela(clientes) {
         let tableBody = document.querySelector("tbody");
-        tableBody.innerHTML = ""; // Limpa a tabela
-    
+        tableBody.innerHTML = "";
+
         clientes.forEach(cliente => {
             let row = `<tr>
                 <td>${cliente.id}</td>
@@ -237,20 +180,27 @@
                 <td>${cliente.nif}</td>
                 <td>${cliente.endereco}</td>
                 <td>
-                    <button data-user-id="{{ core_cliente.id }}" class="details-button">+</button>
+                    <button data-user-id="${cliente.id}" class="details-button">+</button>
                 </td>
             </tr>`;
             tableBody.innerHTML += row;
         });
-    }         
-    
-    const detailButtons = document.querySelectorAll('.details-button');
-    detailButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const userId = button.dataset.userId;
-            const detailsUrl = button.dataset.detailsUrl;
-            window.location.href = detailsUrl;
+        atualizarBotoesDetalhes();
+    }
+
+    function atualizarBotoesDetalhes() {
+        document.querySelectorAll(".details-button").forEach(button => {
+            button.addEventListener("click", function() {
+                let userId = this.dataset.userId;
+                if (userId) {
+                    window.location.href = `/detalhes_user_admin/${userId}/`;
+                }
+            });
         });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        atualizarBotoesDetalhes();
     });
 </script>
 {% endblock %}
