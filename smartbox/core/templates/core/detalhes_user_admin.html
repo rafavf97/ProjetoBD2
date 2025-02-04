@@ -92,7 +92,9 @@
 
     <div class="buttons">
         <a href="#">EDITAR UTILIZADOR</a>
-        <a href="#">APAGAR UTILIZADOR</a>
+        <a href="{% url 'apagar_utilizador' user.id %}" onclick="return confirm('Tem certeza que deseja apagar este utilizador?')" class="delete-btn">
+            APAGAR UTILIZADOR
+        </a>
         <a href="#">VER ENCOMENDAS</a>
         <a href="{% url 'gerir_user' %}">VOLTAR</a>
     </div>

@@ -230,4 +230,11 @@ def pesquisar_produto(request):
 
     return JsonResponse(produtos, safe=False)
 
+def apagar_utilizador(request, user_id):
+    """Executa o procedimento no PostgreSQL para apagar um utilizador"""
+    with connection.cursor() as cursor:
+        cursor.execute("CALL p_apagar_cliente(%s)", [user_id])
+
+    # Após apagar, redireciona para a página de gestão de utilizadores
+    return redirect("gerir_user")
 
