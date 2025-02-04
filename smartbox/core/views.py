@@ -44,35 +44,23 @@ def login_view(request):
 
         # Verificar se é Administrador
         admin = Administrador.objects.filter(email=email).first()
-        if admin:
-            print("🔹 Administrador encontrado:", admin.nome)
-            if password == admin.password:  # Comparação direta de senhas em texto simples
-                print("✅ Senha correta!")
-                admin.last_login = timezone.now()  # Atualiza o campo last_login
-                admin.save()  # Salva as alterações
-                login(request, admin)  # Realiza o login do administrador
-                return redirect("admin_dashboard")  # Redireciona para o dashboard do administrador
-            else:
-                print("❌ Senha incorreta para admin!")
+        if admin and password == admin.password:
+            print("✅ Senha correta para admin!")
+            login(request, admin)
+            return redirect("admin_dashboard")
 
         # Verificar se é Cliente
         cliente = Cliente.objects.filter(email=email).first()
-        if cliente:
-            print("🔹 Cliente encontrado:", cliente.nome)
-            if password == cliente.password:  # Comparação direta de senhas em texto simples
-                print("✅ Senha correta!")
-                cliente.last_login = timezone.now()  # Atualiza o campo last_login
-                cliente.save()  # Salva as alterações
-                login(request, cliente)  # Realiza o login do cliente
-                return redirect("cliente_dashboard")  # Redireciona para o dashboard do cliente
-            else:
-                print("❌ Senha incorreta para cliente!")
+        if cliente and password == cliente.password:
+            print("✅ Senha correta para cliente!")
+            login(request, cliente)
+            return redirect(f"/cliente_dashboard/{cliente.id}/")  # Redireciona corretamente
 
-        # Caso não seja encontrado nem administrador nem cliente
         print("🚨 Credenciais inválidas!")
         return render(request, "core/login.html", {"error": "Credenciais inválidas!"})
 
     return render(request, "core/login.html")
+
 
 def logout_view(request):
     logout(request)  # Isso fará o logout do usuário
@@ -92,8 +80,9 @@ def admin_dashboard(request):
 #FIM ADMIN DASHBOARD
 
 #CLIENTE DASHBOARD
-def cliente_dashboard(request):
-    return render(request, "core/cliente_dashboard.html")
+def cliente_dashboard(request, id):
+    cliente = get_object_or_404(Cliente, id=id)
+    return render(request, "core/cliente_dashboard.html", {"cliente": cliente})
 
 def recuperar_senha(request):
     if request.method == 'POST':
