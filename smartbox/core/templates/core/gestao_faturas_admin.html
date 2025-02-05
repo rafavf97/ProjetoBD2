@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Gestão de Faturas - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        overflow: hidden;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: left;
+        word-wrap: break-word;
+        overflow: hidden;
+        max-width: 200px;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>SMARTBOX | GESTÃO DE FATURAS</h1>
+    </div>
+
+    <div class="order-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Data da Fatura</th>
+                    <th>Valor Total</th>
+                    <th>Pedido Associado</th>
+                    <th>AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fatura in faturas %}
+                <tr>
+                    <td>{{ fatura.id }}</td>
+                    <td>{{ fatura.data_fatura }}</td>
+                    <td>{{ fatura.valor_total }} €</td>
+                    <td>{{ fatura.pedido_id|default:"-" }}</td>
+                    <td>
+                        <button 
+                            data-fatura-id="{{ fatura.id }}"
+                            data-details-url="{% url 'detalhes_fatura_admin' fatura.id %}"
+                            class="details-button">
+                            +
+                        </button>
+                    </td>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll(".details-button").forEach(button => {
+        button.addEventListener("click", function() {
+            let faturaId = this.dataset.faturaId;
+            let detailsUrl = this.dataset.detailsUrl;
+            window.location.href = detailsUrl;
+        });
+    });
+</script>
+
+{% endblock %}
