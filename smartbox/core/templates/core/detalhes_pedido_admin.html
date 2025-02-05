@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Detalhes do Pedido {{ pedido.id }} - SmartBox{% endblock %}
+{% block title %}Detalhes do Pedido #{{ pedido.pedido_id }} - SmartBox{% endblock %}
 
 {% block content %}
 <style>
@@ -9,79 +9,66 @@
         padding: 20px;
         border-radius: 20px;
         margin: 20px auto;
-        width: 60%;
+        width: 50%;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         text-align: center;
-        padding: 20px;
     }
 
-    .details-table {
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .voltar-btn {
+        background-color: #333;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    table {
         width: 100%;
         border-collapse: collapse;
         margin-top: 20px;
     }
 
     th, td {
-        border: 1px solid black;
+        border: 1px solid #000;
         padding: 10px;
         text-align: left;
     }
 
     th {
         background-color: #4fb8d6;
-    }
-
-    .buttons {
-        margin-top: 20px;
-    }
-
-    .buttons a {
-        display: inline-block;
-        padding: 10px 15px;
-        border-radius: 5px;
-        text-decoration: none;
-        color: white;
-        margin: 5px;
-    }
-
-    .back-button {
-        background-color: red;
+        font-weight: bold;
     }
 </style>
 
 <div class="container">
-    <h2>Detalhes do Pedido {{ pedido.id }}</h2>
-
-    <table class="details-table">
-        <tr>
-            <th>Fornecedor</th>
-            <td>{{ pedido.fornecedor }}</td>
-        </tr>
-        <tr>
-            <th>Administrador</th>
-            <td>{{ pedido.admin }}</td>
-        </tr>
-        <tr>
-            <th>Método de Pagamento</th>
-            <td>{{ pedido.metodo_pagamento }}</td>
-        </tr>
-        <tr>
-            <th>Estado</th>
-            <td>{{ pedido.estado }}</td>
-        </tr>
-        <tr>
-            <th>Data do Pedido</th>
-            <td>{{ pedido.data_pedido }}</td>
-        </tr>
-        <tr>
-            <th>Valor Total</th>
-            <td>{{ pedido.valor_total }}€</td>
-        </tr>
-    </table>
-
-    <div class="buttons">
-        <a href="{% url 'historico_pedidos' %}" class="back-button">Voltar</a>
+    <div class="header">
+        <h1>SMARTBOX | DETALHES DO PEDIDO #{{ pedido.pedido_id }}</h1>
+        <a href="{% url 'historico_pedidos' %}" class="voltar-btn">VOLTAR</a>
     </div>
+
+    <table>
+        <tr><th>FORNECEDOR</th><td>{{ pedido.fornecedor }}</td></tr>
+        <tr><th>ADMINISTRADOR</th><td>{{ pedido.administrador }}</td></tr>
+        <tr><th>PRODUTO</th><td>{{ pedido.produto }}</td></tr>
+        <tr><th>PREÇO UNITÁRIO</th><td>{{ pedido.preco_unitario }} €</td></tr>
+        <tr><th>QUANTIDADE</th><td>{{ pedido.quantidade }}</td></tr>
+        <tr><th>VALOR TOTAL</th><td>{{ pedido.valor_total }} €</td></tr>
+        <tr><th>DATA</th><td>{{ pedido.data }}</td></tr>
+        <tr><th>ESTADO</th><td>{{ pedido.estado }}</td></tr>
+        <tr><th>MÉTODO DE PAGAMENTO</th><td>{{ pedido.metodo_pagamento }}</td></tr>
+    </table>
 </div>
 
 {% endblock %}

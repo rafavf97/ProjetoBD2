@@ -431,31 +431,31 @@ def historico_pedidos(request):
 
     return render(request, "core/historico_pedidos.html", {"pedidos": pedidos})
 
+from django.shortcuts import render, get_object_or_404
+from django.db import connection
+
 def detalhes_pedido_admin(request, pedido_id):
-    """Exibe os detalhes de um pedido específico"""
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT * FROM f_listar_pedido_detalhado(%s)", [pedido_id])
-            row = cursor.fetchone()
+    """Obtém os detalhes do pedido pelo ID e os exibe na página."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_detalhes_pedido(%s)", [pedido_id])
+        row = cursor.fetchone()
 
-        if row:
-            pedido = {
-                "id": row[0],
-                "fornecedor": row[1],
-                "admin": row[2],
-                "metodo_pagamento": row[3],
-                "estado": row[4],
-                "data_pedido": row[5],
-                "valor_total": row[6],
-            }
-        else:
-            pedido = None
-
-    except Exception as e:
-        print(f"Erro ao buscar detalhes do pedido: {e}")
+    if row:
+        pedido = {
+            "pedido_id": row[0],
+            "fornecedor": row[1],       # Nome do Fornecedor
+            "administrador": row[2],    # Nome do Administrador
+            "produto": row[3],          # Nome do Produto
+            "preco_unitario": row[4],   # Preço Unitário do Produto
+            "quantidade": row[5],       # Quantidade Comprada
+            "valor_total": row[6],      # Valor Total do Pedido
+            "data": row[7],             # Data do Pedido
+            "estado": row[8],           # Estado do Pedido
+            "metodo_pagamento": row[9]  # Método de Pagamento
+        }
+    else:
         pedido = None
 
     return render(request, "core/detalhes_pedido_admin.html", {"pedido": pedido})
-
 
 #FIM PEDIDOS
