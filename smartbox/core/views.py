@@ -207,18 +207,22 @@ def criar_produto(request):
     if request.method == 'POST':
         nome = request.POST.get('nome')
         descricao = request.POST.get('descricao')
-        quantidade_disponivel = request.POST.get('quantidade_disponivel')
-        quantidade_reservada = request.POST.get('quantidade_reservada')
         preco_compra = request.POST.get('preco_compra')
         preco_venda = request.POST.get('preco_venda')
 
+        # Define sempre como zero
+        quantidade_disponivel = 0
+        quantidade_reservada = 0
+
         with connection.cursor() as cursor:
-            cursor.execute("CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda])
+            cursor.execute(
+                "CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", 
+                [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda]
+            )
 
         # Obtém a URL da página anterior
-        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  # Caso não exista referência, vai para /gerir_produtos/
+        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  
 
-        # Redireciona para a URL anterior
         return HttpResponseRedirect(redirect_url)
 
     return render(request, 'core/criar_produto.html')
