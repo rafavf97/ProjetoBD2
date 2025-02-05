@@ -11,7 +11,7 @@ urlpatterns = [
     path("login/", login_view, name="login"),
     path('logout/', views.logout_view, name='logout'),
     path("admin_dashboard/", views.admin_dashboard, name="admin_dashboard"),
-    path('cliente_dashboard/<int:id>/', cliente_dashboard, name='cliente_dashboard'),
+    path('cliente_dashboard/<int:cliente_id>/', views.cliente_dashboard, name='cliente_dashboard'),
     path('criar_conta/', views.criar_conta, name='criar_conta'),
     path('recuperar_senha/', recuperar_senha, name='recuperar_senha'),
     path('gerir_user/', gerir_user, name='gerir_user'),
@@ -27,4 +27,7 @@ urlpatterns = [
     path('editar_produto/<int:produto_id>/', editar_produto, name='editar_produto'),
     path("gestao_pedidos/", gestao_pedidos, name="gestao_pedidos"),
     path("confirmar_pedido/", confirmar_pedido, name="confirmar_pedido"),
+    path('comprar/<int:id>/', views.comprar, name='comprar'),
+    path('perfil/<int:id>/', views.perfil, name='perfil'),
+    path('faturas/<int:id>/', views.faturas, name='faturas'),
 ]

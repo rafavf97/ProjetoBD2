@@ -81,9 +81,9 @@ def admin_dashboard(request):
 #FIM ADMIN DASHBOARD
 
 #CLIENTE DASHBOARD
-def cliente_dashboard(request, id):
-    cliente = get_object_or_404(Cliente, id=id)
-    return render(request, "core/cliente_dashboard.html", {"cliente": cliente})
+def cliente_dashboard(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    return render(request, "core/cliente_dashboard.html", {"core_cliente": cliente})
 
 def recuperar_senha(request):
     if request.method == 'POST':
@@ -133,6 +133,14 @@ def criar_conta(request):
 
     return render(request, "core/criar_conta.html", {"origem": origem})
 
+def comprar(request):
+    return render(request, 'core/comprar.html')
+
+def perfil(request):
+    return render(request, 'perfil.html')
+
+def faturas(request):
+    return render(request, 'faturas.html')
 #FIM CLIENTE DASHBOARD
 
 #PRODUTOS
