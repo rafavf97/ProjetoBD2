@@ -9,10 +9,11 @@ from django.utils import timezone
 from django.contrib.auth.hashers import make_password
 
 class Cliente(models.Model):
+    id = models.AutoField(primary_key=True)
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     password = models.CharField(max_length=255)  # Armazenando senha em texto simples
-    telefone = models.IntegerField()
+    telefone = models.IntegerField(null=True)
     nif = models.IntegerField()
     endereco = models.CharField(max_length=200)
     last_login = models.DateTimeField(null=True, blank=True)
