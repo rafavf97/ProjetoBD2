@@ -16,22 +16,22 @@ AS $$
 BEGIN
     RETURN QUERY
     SELECT 
-        p.id AS pedido_id,
-        f.nome AS fornecedor_nome,
-        a.nome AS admin_nome,
-        pr.nome AS produto_nome,
-        dp.preco_unidade,
-        dp.quantidade,
-        p.valor_total,
-        p.data_pedido,
-        p.estado,
-        p.metodo_pagamento
-    FROM core_pedido p
-    JOIN core_fornecedorbackup f ON p.fornecedor_id = f.id
-    JOIN core_administrador a ON p.admin_id = a.id
-    JOIN core_detalhespedido dp ON p.id = dp.pedido_id
-    JOIN core_produto pr ON dp.produto_id = pr.id
-    WHERE p.id = p_pedido_id;
+        pedido.id AS identificador_pedido,
+        fornecedor.nome AS nome_fornecedor,
+        administrador.nome AS nome_administrador,
+        produto.nome AS nome_produto,
+        detalhes_pedido.preco_unidade AS preco_por_unidade,
+        detalhes_pedido.quantidade AS quantidade_produto,
+        pedido.valor_total AS valor_total_pedido,
+        pedido.data_pedido AS data_realizacao_pedido,
+        pedido.estado AS estado_pedido,
+        pedido.metodo_pagamento AS metodo_pagamento_utilizado
+    FROM core_pedido pedido
+    JOIN core_fornecedorbackup fornecedor ON pedido.fornecedor_id = fornecedor.id
+    JOIN core_administrador administrador ON pedido.admin_id = administrador.id
+    JOIN core_detalhespedido detalhes_pedido ON pedido.id = detalhes_pedido.pedido_id
+    JOIN core_produto produto ON detalhes_pedido.produto_id = produto.id
+    WHERE pedido.id = pedido_identificador;
 END;
 $$;
 

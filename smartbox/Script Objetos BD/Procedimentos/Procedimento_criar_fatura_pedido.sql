@@ -8,7 +8,7 @@ CREATE OR REPLACE PROCEDURE p_criar_fatura_pedido(
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    -- Insere um novo registro na tabela de faturas
+    -- Insere um novo registo na tabela de faturas
     INSERT INTO core_fatura (encomenda_id, pedido_id, data_fatura, valor_total)
     VALUES (p_encomenda_id, p_pedido_id, p_data_fatura, p_valor_total);
 END;
