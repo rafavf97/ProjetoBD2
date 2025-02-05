@@ -1,0 +1,131 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Histórico de Pedidos - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        overflow: hidden;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 28px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .back-button {
+        background-color: #333;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .back-button:hover {
+        background-color: #555;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: left;
+        word-wrap: break-word;
+        overflow: hidden;
+        max-width: 200px;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>
+            SMARTBOX | HISTÓRICO DE PEDIDOS
+            <a href="{% url 'gestao_pedidos' %}" class="back-button">VOLTAR</a>
+        </h1>
+    </div>
+
+    <div class="order-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fornecedor</th>
+                    <th>Administrador</th>
+                    <th>Método Pagamento</th>
+                    <th>Estado</th>
+                    <th>Data Pedido</th>
+                    <th>Valor Total</th>
+                    <th>AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in pedidos %}
+                <tr>
+                    <td>{{ pedido.id }}</td>
+                    <td>{{ pedido.fornecedor }}</td>
+                    <td>{{ pedido.admin }}</td>
+                    <td>{{ pedido.metodo_pagamento }}</td>
+                    <td>{{ pedido.estado }}</td>
+                    <td>{{ pedido.data_pedido }}</td>
+                    <td>{{ pedido.valor_total }}</td>
+                    <td>
+                        <button 
+                            data-order-id="{{ pedido.id }}"
+                            data-details-url="{% url 'detalhes_pedido_admin' pedido.id %}"
+                            class="details-button">
+                            +
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll(".details-button").forEach(button => {
+        button.addEventListener("click", function() {
+            let orderId = this.dataset.orderId;
+            let detailsUrl = this.dataset.detailsUrl;
+            window.location.href = detailsUrl;
+        });
+    });
+</script>
+
+{% endblock %}

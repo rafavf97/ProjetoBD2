@@ -9,11 +9,10 @@
         padding: 20px;
         border-radius: 20px;
         margin: 20px auto;
-        width: 90%;
-        max-width: 1200px;
+        width: 50%;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         text-align: center;
-        overflow: hidden;
+        padding: 20px;
     }
 
     .form-group {
@@ -27,18 +26,26 @@
         border: 1px solid #000;
     }
 
-    button {
+    .button-container {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .button-black {
         padding: 10px 20px;
         border: none;
         border-radius: 5px;
-        background-color: #4CAF50;
+        background-color: #333;
         color: white;
         cursor: pointer;
-        margin-top: 10px;
+        font-weight: bold;
+        text-transform: uppercase;
     }
 
-    button:hover {
-        background-color: #45a049;
+    .button-black:hover {
+        background-color: #555;
     }
 
     .valor-total {
@@ -54,23 +61,22 @@
     <div class="form-group">
         <label for="produto">Escolha um Produto:</label>
         <select id="produto" onchange="atualizarValorTotal()">
-            <option value="" disabled selected>Selecione um produto</option>
+            <option value="" disabled selected>Selecionar opção</option>
             {% for produto in produtos %}
                 <option value="{{ produto.id }}" data-preco="{{ produto.preco_compra }}">{{ produto.nome }}</option>
             {% endfor %}
         </select>
-        
-        
     </div>
 
     <div class="form-group">
         <label for="quantidade">Quantidade:</label>
-        <input type="number" id="quantidade" min="1" value="1" oninput="atualizarValorTotal()">
+        <input type="number" id="quantidade" min="1" placeholder="Escolha a quantidade" oninput="atualizarValorTotal()">
     </div>
 
     <div class="form-group">
         <label for="metodo_pagamento">Método de Pagamento:</label>
         <select id="metodo_pagamento">
+            <option value="" disabled selected>Selecionar opção</option>
             <option value="MBway">MBway</option>
             <option value="Cartao">Cartão</option>
         </select>
@@ -80,15 +86,19 @@
         Valor Total: <span id="valorTotal">0</span>€
     </div>
 
-    <button onclick="confirmarPedido()">Confirmar Pedido</button>
-    <button onclick="cancelarPedido()" style="background-color: red;">Cancelar</button>
+    <div class="button-container">
+        <button class="button-black" onclick="confirmarPedido()">Confirmar Pedido</button>
+        <button class="button-black" onclick="cancelarPedido()">Cancelar</button>
+        <button class="button-black" onclick="window.location.href='{% url 'historico_pedidos' %}'">Histórico Pedidos</button>
+    </div>
 </div>
 
 <script>
     function atualizarValorTotal() {
         let produtoSelecionado = document.getElementById("produto");
-        let precoProduto = parseFloat(produtoSelecionado.options[produtoSelecionado.selectedIndex].getAttribute("data-preco"));
-        let quantidade = parseInt(document.getElementById("quantidade").value) || 1;
+        let quantidadeInput = document.getElementById("quantidade");
+        let precoProduto = parseFloat(produtoSelecionado.options[produtoSelecionado.selectedIndex]?.getAttribute("data-preco")) || 0;
+        let quantidade = parseInt(quantidadeInput.value) || 0;
 
         let valorTotal = precoProduto * quantidade;
         document.getElementById("valorTotal").textContent = valorTotal.toFixed(2);
@@ -98,6 +108,11 @@
         let produtoId = document.getElementById("produto").value;
         let quantidade = document.getElementById("quantidade").value;
         let metodoPagamento = document.getElementById("metodo_pagamento").value;
+
+        if (!produtoId || !quantidade || !metodoPagamento) {
+            alert("Por favor, preencha todos os campos antes de confirmar o pedido.");
+            return;
+        }
 
         fetch("/confirmar_pedido/", {
             method: "POST",
@@ -125,7 +140,7 @@
 
     function cancelarPedido() {
         document.getElementById("produto").selectedIndex = 0;
-        document.getElementById("quantidade").value = "1";
+        document.getElementById("quantidade").value = "";
         document.getElementById("metodo_pagamento").selectedIndex = 0;
         atualizarValorTotal();
     }

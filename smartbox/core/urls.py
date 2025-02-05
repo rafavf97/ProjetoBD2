@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 from .views import login_view, admin_dashboard, cliente_dashboard, criar_conta, recuperar_senha, gerir_user, detalhes_user_admin, pesquisar_utilizador, apagar_utilizador, editar_utilizador
 from django.contrib.auth import views as auth_views
-from core.views import gestao_pedidos, confirmar_pedido, pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
+from core.views import historico_pedidos, detalhes_pedido_admin, gestao_pedidos, confirmar_pedido, pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
 from django.urls import path
 
 urlpatterns = [
@@ -31,4 +31,6 @@ urlpatterns = [
     path('perfil/<int:cliente_id>/', views.perfil, name='perfil'),
     path('faturas/<int:cliente_id>/', views.faturas, name='faturas'),
     path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='editar_cliente'),
+    path("historico_pedidos/", historico_pedidos, name="historico_pedidos"),
+    path("detalhes_pedido_admin/<int:pedido_id>/", detalhes_pedido_admin, name="detalhes_pedido_admin"),
 ]
