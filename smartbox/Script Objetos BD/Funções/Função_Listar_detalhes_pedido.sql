@@ -35,4 +35,4 @@ BEGIN
 END;
 $$;
 
-SELECT * FROM f_detalhes_pedido(1); -- Substitua 1 pelo ID do pedido desejado
+SELECT * FROM f_detalhes_pedido(1);
