@@ -5,6 +5,8 @@ from django.contrib.auth import views as auth_views
 from core.views import detalhes_fatura_admin, gestao_faturas_admin, historico_pedidos, detalhes_pedido_admin, gestao_pedidos, confirmar_pedido, pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
 from django.urls import path
 
+from core.views import pagina_grafico, obter_vendas_10_dias  
+
 urlpatterns = [
     path('fornecedores/', views.listar_fornecedores, name='listar_fornecedores'),
     path('produtos/', views.listar_produtos, name='listar_produtos'),
@@ -35,4 +37,16 @@ urlpatterns = [
     path("detalhes_pedido_admin/<int:pedido_id>/", detalhes_pedido_admin, name="detalhes_pedido_admin"),
     path('gestao_faturas_admin/', views.gestao_faturas_admin, name='gestao_faturas_admin'),
     path('detalhes_fatura_admin/<int:fatura_id>/', views.detalhes_fatura_admin, name='detalhes_fatura_admin'),
+    
+    
+    #_________________________________________________________________________
+    #___________________________MONGODB_______________________________________
+    
+    path('pagina-grafico/', views.pagina_grafico, name='pagina_grafico'),
+    path('obter-vendas-10-dias/', views.obter_vendas_10_dias, name='obter_vendas_10_dias'),
+    
+    #_________________________________________________________________________
+    #_________________________________________________________________________
+    
+    
 ]

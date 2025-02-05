@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vendas{% endblock %}</title>
+    <title>Gráfico de Vendas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            background-color: #eee;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        .container {
+            width: 80%;
+            margin: 50px auto;
+            background: #6ecff6;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .header button { /* Estilos para os botões */
+              padding: 10px 20px; /* Ajuste o padding conforme necessário */
+              border: none; /* Remove a borda padrão do botão */
+              color: black; /* Cor do texto do botão */
+              cursor: pointer; /* Cursor de mão ao passar sobre o botão */
+              background-color: white;
+              border: 2px solid #000;
+              border-radius: 10px;
+              text-decoration: none; /* Remove o sublinhado do link (se usar <a>) */
+        }
+
+        .header button:hover {
+              background-color: #0056b3; /* Cor de fundo ao passar o mouse */
+        }
+
+        #grafico-vendas {
+            width: 100%;
+            height: 400px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            color: #555;
+            margin-top: 30px;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{% block header %}Sistema de Gestão{% endblock %}</h1>
+            <nav>
+                <button id="home-button" >Home</button> | <button id="logout-button" >Logout</button>
+            </nav>
+        </div>
+
+        <hr>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    
+    <script>
+        // Função para obter as vendas e criar o gráfico
+        function obterVendasGrafico() {
+            fetch("{% url 'obter_vendas_10_dias' %}")
+            .then(response => response.json())
+            .then(data => {
+                console.log("Dados para o gráfico:", data);
+
+                // Preparar os dados para o gráfico
+                const datas = data.map(item => item.data); // Datas dos últimos 10 dias
+                const vendas = data.map(item => item.vendas); // Vendas por dia
+
+                // Criar o gráfico com Chart.js
+                const ctx = document.getElementById("grafico-vendas").getContext("2d");
+                new Chart(ctx, {
+                    type: "line", // Tipo de gráfico (linha)
+                    data: {
+                        labels: datas, // Labels (datas)
+                        datasets: [{
+                            label: "Vendas Diárias",
+                            data: vendas, // Dados das vendas
+                            borderColor: "rgb(75, 192, 192)",
+                            fill: false,
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: "Data"
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: "Total de Vendas"
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error("Erro ao obter dados para o gráfico:", error));
+        }
+
+        // Chama a função ao carregar a página
+        document.addEventListener("DOMContentLoaded", obterVendasGrafico);
+    </script>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 Gráfico de Vendas dos Últimos 10 Dias</h1>
+            <button onclick="obterVendasGrafico()">Atualizar Gráfico</button>
+        </div>
+        <canvas id="grafico-vendas"></canvas>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const btnAtualizarGrafico = document.getElementById("atualizar-grafico");
+            if (btnAtualizarGrafico) {
+                btnAtualizarGrafico.addEventListener("click", obterVendasGrafico);
+            }
+        });
+    </script>
+
+    <script>
+        const homeButton = document.querySelector('#home-button');
+        if (homeButton) {
+            homeButton.addEventListener('click', () => {
+                window.location.href = "{% url 'admin_dashboard' %}";
+            });
+        }
+
+        const logoutButton = document.querySelector('#logout-button');
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                window.location.href = "{% url 'logout' %}";
+            });
+        }
+    </script>
+
+     
+
+    <footer>
+        <p>&copy; 2025 Empresa SMARTBOX. Todos os direitos reservados.</p>
+    </footer>
+
+</body>
+</html>

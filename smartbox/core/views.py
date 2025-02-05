@@ -570,3 +570,64 @@ def detalhes_fatura_admin(request, fatura_id):
     return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura})
 
 #FIM FATURAS
+
+
+
+#_________________________________________________________________________
+#___________________________MONGODB_______________________________________
+
+from django.shortcuts import render
+from django.http import JsonResponse
+from datetime import datetime, timedelta
+from django.conf import settings
+
+
+
+def pagina_grafico(request):
+    # Lógica da view, como processar dados e renderizar um template
+    return render(request, 'core/pagina_grafico.html')
+    
+    
+"""
+def obter_vendas_10_dias(request):
+    colecao = settings.mongo_db["vendas_por_dia"]
+    
+    # Calcular as datas para os últimos 10 dias
+    hoje = datetime.now()
+    dias_anteriores = [hoje - timedelta(days=i) for i in range(10)]
+    datas = [data.strftime("%Y-%m-%d") for data in dias_anteriores]
+
+    # Buscar as vendas para esses dias
+    vendas = colecao.find({"data": {"$in": datas}})
+    vendas_por_dia = {data: 0 for data in datas}
+
+    for venda in vendas:
+        vendas_por_dia[venda["data"]] = venda["total_vendas"]
+    
+    # Organizar os dados para envio ao frontend
+    resultado = [{"data": data, "vendas": vendas_por_dia[data]} for data in datas]
+
+    # Retornar os dados em formato de lista
+    return resultado
+"""
+
+
+
+def obter_vendas_10_dias(request):
+    # Exemplo de dados, substitua com dados reais do banco
+    vendas = [
+        {"data": "2025-02-01", "vendas": 100},
+        {"data": "2025-02-02", "vendas": 170},
+        {"data": "2025-02-03", "vendas": 50},
+        {"data": "2025-02-04", "vendas": 380},
+        {"data": "2025-02-05", "vendas": 40},
+        {"data": "2025-02-06", "vendas": 122},
+        {"data": "2025-02-07", "vendas": 200},
+        {"data": "2025-02-08", "vendas": 150},
+        {"data": "2025-02-09", "vendas": 240},
+        {"data": "2025-02-10", "vendas": 205},
+    ]
+    return JsonResponse(vendas, safe=False)
+
+#_________________________________________________________________________
+#_________________________________________________________________________
