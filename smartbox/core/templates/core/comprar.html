@@ -1,8 +1,30 @@
-{% extends 'cliente_base.html' %}
+{% extends 'core/cliente_base.html' %}
 
 {% block title %}Comprar - Cliente{% endblock %}
 
 {% block content %}
-<h1>Comprar Produtos</h1>
-<p>Em breve, você poderá explorar e adquirir produtos aqui!</p>
+<!--<h1>Comprar Produtos</h1>
+<p>Em breve, você poderá explorar e adquirir produtos aqui!</p>-->
+<h1>
+    <a href="https://www.youtube.com/watch?v=sCrdutYt3n8&list=WL&index=8&pp=gAQBiAQB">Compras</a>
+    <a href="{{ request.META.HTTP_REFERER }}" class="btn btn-default">VOLTAR</a>
+</h1>
+<style>
+    .btn {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        margin: 5px;
+        display: inline-block;
+    }
+    .btn-default {
+        background-color: #2196f3;
+        color: white;
+        border: none;
+    }
+    .btn-default:hover {
+        background-color: #1e87d1;
+    }
+</style>
 {% endblock %}

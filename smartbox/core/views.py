@@ -133,14 +133,44 @@ def criar_conta(request):
 
     return render(request, "core/criar_conta.html", {"origem": origem})
 
-def comprar(request):
-    return render(request, 'core/comprar.html')
+def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    return render(request, 'core/comprar.html', {'core_cliente': cliente})
 
-def perfil(request):
-    return render(request, 'perfil.html')
+def perfil(request, cliente_id):
+    # Buscar o cliente pelo ID
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    
+    if request.method == 'POST':
+        # Aqui você pode processar as atualizações do formulário
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()  # Salvar as alterações no banco de dados
 
-def faturas(request):
-    return render(request, 'faturas.html')
+    return render(request, 'core/perfil.html', {'core_cliente': cliente})
+
+def editar_cliente(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    
+    if request.method == 'POST':
+        cliente.email = request.POST['email']
+        cliente.telefone = request.POST['telefone']
+        cliente.nome = request.POST['nome']
+        cliente.nif = request.POST['nif']
+        cliente.password = request.POST['password']
+        cliente.endereco = request.POST['endereco']
+        cliente.save()
+        return redirect('cliente_dashboard', cliente_id=cliente.id)  # Redireciona para a página de perfil
+
+
+def faturas(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    return render(request, 'core/faturas.html', {'core_cliente': cliente})
 #FIM CLIENTE DASHBOARD
 
 #PRODUTOS
