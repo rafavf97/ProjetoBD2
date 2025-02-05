@@ -516,3 +516,50 @@ def detalhes_pedido_admin(request, pedido_id):
     return render(request, "core/detalhes_pedido_admin.html", {"pedido": pedido})
 
 #FIM PEDIDOS
+
+#FATURAS
+
+def gestao_faturas_admin(request):
+    """Lista todas as faturas na página de gestão de faturas"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM core_fatura ORDER BY id ASC")
+        rows = cursor.fetchall()
+
+    faturas = [
+        {
+            "id": row[0],
+            "data_fatura": row[1],
+            "valor_total": row[2],
+            "pedido_id": row[3],
+            "encomenda_id": row[4]
+        }
+        for row in rows
+    ]
+
+    return render(request, "core/gestao_faturas_admin.html", {"faturas": faturas})
+
+def detalhes_fatura_admin(request, fatura_id):
+    """Exibe os detalhes de uma fatura específica."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT * FROM core_fatura WHERE id = %s", [fatura_id])
+            fatura = cursor.fetchone()
+
+        if not fatura:
+            return HttpResponse("Fatura não encontrada.", status=404)
+
+        # Estruturar os dados conforme a ordem correta
+        fatura_data = {
+            "id": fatura[0],
+            "data_fatura": fatura[1],
+            "valor_total": fatura[2],
+            "pedido_id": fatura[3]
+        }
+
+        return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura_data})
+
+    except Exception as e:
+        return HttpResponse(f"Erro ao carregar detalhes da fatura: {e}", status=500)
+
+
+#FIM FATURAS

@@ -1,0 +1,69 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Detalhes da Fatura #{{ fatura.id }}{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 50%;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        padding: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+
+    .back-button {
+        background-color: black;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        cursor: pointer;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container">
+    <h1>SMARTBOX | DETALHES DA FATURA #{{ fatura.id }}</h1>
+
+    <table>
+        <tr>
+            <th>Data da Fatura</th>
+            <td>{{ fatura.data_fatura }}</td>
+        </tr>
+        <tr>
+            <th>Valor Total</th>
+            <td>{{ fatura.valor_total }} €</td>
+        </tr>
+        <tr>
+            <th>Pedido Associado</th>
+            <td>{{ fatura.pedido_id }}</td>
+        </tr>
+    </table>
+
+    <br>
+    <button class="back-button" onclick="window.history.back()">VOLTAR</button>
+</div>
+
+{% endblock %}
