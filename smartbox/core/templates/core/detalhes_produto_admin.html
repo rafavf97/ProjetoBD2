@@ -43,28 +43,25 @@
 
     .buttons {
         display: flex;
-        flex-wrap: wrap;
         justify-content: center;
         gap: 15px;
         margin-top: 20px;
     }
 
-    .buttons button, .buttons a {
-        text-decoration: none;
+    .buttons button {
         background-color: #4a4a4a;
         color: white;
-        padding: 10px 15px;
+        padding: 12px 20px;
         border-radius: 8px;
-        width: 200px;
+        width: 220px;
         text-align: center;
         font-size: 16px;
         font-weight: bold;
         border: none;
         cursor: pointer;
-        display: inline-block;
     }
 
-    .buttons button:hover, .buttons a:hover {
+    .buttons button:hover {
         background-color: #333;
     }
 </style>
@@ -97,10 +94,8 @@
 
         <div class="buttons">
             <button type="submit">GUARDAR ALTERAÇÕES</button>
-            <a href="{% url 'apagar_produto' produto.id %}" onclick="return confirm('Tem certeza que deseja apagar este produto?')">
-                APAGAR PRODUTO
-            </a>
-            <a href="{% url 'gerir_produtos' %}" style="margin-top: 15px;">VOLTAR</a>
+            <button type="button" onclick="window.location.href='{% url 'apagar_produto' produto.id %}'; return confirm('Tem certeza que deseja apagar este produto?');">APAGAR PRODUTO</button>
+            <button type="button" onclick="window.location.href='{% url 'gerir_produtos' %}';">VOLTAR</button>
         </div>
     </form>
 </div>
