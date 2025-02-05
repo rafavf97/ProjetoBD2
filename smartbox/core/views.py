@@ -15,6 +15,7 @@ from django.http import JsonResponse
 from django.db import connection
 from django.shortcuts import render, get_object_or_404
 from core.models import Cliente
+from datetime import date
 
 # Create your views here.
 
@@ -315,22 +316,49 @@ from django.shortcuts import render
 from django.db import connection
 from core.models import Produto, Pedido, DetalhesPedido, Administrador, FornecedorBackup
 
+def listar_produtos_pedidos():
+    """Chama a função do PostgreSQL para listar os produtos ordenados pelo ID."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT * FROM f_listar_produtos() ORDER BY id_p ASC")
+            rows = cursor.fetchall()
+        
+        produtos = [
+            {
+                "id": row[0],
+                "nome": row[1],
+                "descricao": row[2],
+                "quantidade_disponivel": row[3],
+                "quantidade_reservada": row[4],
+                "preco_compra": row[5],
+                "preco_venda": row[6],
+            }
+            for row in rows
+        ]
+        return produtos
+    except Exception as e:
+        print(f"Erro ao listar produtos: {e}")
+        return []
+
+
 def gestao_pedidos(request):
     """Exibe a página de gestão de pedidos com a lista de produtos disponíveis."""
-    produtos = Produto.objects.all().order_by("id")  # Lista produtos ordenados por ID
+    produtos = listar_produtos_pedidos()  # Obtém produtos do PostgreSQL via função
+
+    # Depuração: verificar os produtos recebidos
+    print("🔍 Produtos encontrados:", produtos)
+
     return render(request, "core/gestao_pedidos.html", {"produtos": produtos})
 
 def confirmar_pedido(request):
-    """Recebe um pedido do formulário e insere no banco de dados."""
+    """Confirma um pedido usando procedimentos armazenados no PostgreSQL"""
     if request.method == "POST":
         try:
-            # Captura os dados enviados pelo fetch
             data = json.loads(request.body)
             produto_id = data.get("produto_id")
             quantidade = int(data.get("quantidade"))
-            metodo_pagamento = data.get("metodo_pagamento")  # 🔹 Obtém o método de pagamento
+            metodo_pagamento = data.get("metodo_pagamento")
 
-            # Verifica se os dados são válidos
             if not produto_id or quantidade <= 0 or not metodo_pagamento:
                 return JsonResponse({"success": False, "error": "Dados inválidos!"}, status=400)
 
@@ -339,45 +367,42 @@ def confirmar_pedido(request):
             preco_compra = produto.preco_compra
             valor_total = preco_compra * quantidade
 
-            # Obtém o fornecedor (assumindo que há apenas um fornecedor na base)
+            # Obtém o fornecedor e o admin (assumindo que só há um fornecedor e admin cadastrados)
             fornecedor = FornecedorBackup.objects.first()
+            admin = Administrador.objects.first()
+
             if not fornecedor:
                 return JsonResponse({"success": False, "error": "Nenhum fornecedor cadastrado!"}, status=400)
 
-            # Obtém um administrador para registrar o pedido
-            admin = Administrador.objects.first()
             if not admin:
                 return JsonResponse({"success": False, "error": "Nenhum administrador encontrado!"}, status=400)
 
-            # Inserindo o pedido na tabela core_pedido
+            # 🔹 1. Criar Pedido no PostgreSQL
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO core_pedido (fornecedor_id, admin_id, metodo_pagamento, estado, data_pedido, valor_total) "
-                    "VALUES (%s, %s, %s, 'Enviado', CURRENT_DATE, %s) RETURNING id",
-                    [fornecedor.id, admin.id, metodo_pagamento, valor_total]
+                    "CALL p_criar_pedido(%s, %s, %s, %s, %s, %s)",
+                    [fornecedor.id, admin.id, metodo_pagamento, 'Enviado', date.today(), valor_total]
                 )
-                pedido_id = cursor.fetchone()[0]  # Obtém o ID do novo pedido inserido
 
-            # Inserindo os detalhes do pedido na tabela core_detalhespedido
+            # 🔹 2. Obter o ID do último pedido inserido
             with connection.cursor() as cursor:
-                cursor.execute(
-                    "INSERT INTO core_detalhespedido (pedido_id, produto_id, quantidade, preco_unidade) "
-                    "VALUES (%s, %s, %s, %s)",
-                    [pedido_id, produto.id, quantidade, preco_compra]
-                )
+                cursor.execute("SELECT MAX(id) FROM core_pedido")
+                pedido_id = cursor.fetchone()[0]  # Obtém o ID do último pedido
 
-            # 🔹 CHAMANDO O PROCEDIMENTO PARA ATUALIZAR O ESTOQUE DOS PRODUTOS 🔹
+            # 🔹 3. Criar Detalhes do Pedido no PostgreSQL
+            with connection.cursor() as cursor:
+                cursor.execute("CALL p_criar_detalhes_pedido(%s, %s, %s, %s)", 
+                               [pedido_id, produto.id, quantidade, preco_compra])
+
+            # 🔹 4. Atualizar Estoque após Pedido
             with connection.cursor() as cursor:
                 cursor.execute("CALL p_atualizar_stock_pedido(%s)", [pedido_id])
 
-            return JsonResponse({"success": True})  # Responde com sucesso
+            return JsonResponse({"success": True})
 
         except Exception as e:
             return JsonResponse({"success": False, "error": str(e)}, status=500)
 
     return JsonResponse({"success": False, "error": "Método inválido!"}, status=405)
-
-
-
 
 #FIM PEDIDOS

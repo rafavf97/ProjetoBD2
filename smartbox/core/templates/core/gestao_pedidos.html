@@ -53,10 +53,13 @@
     <div class="form-group">
         <label for="produto">Escolha um Produto:</label>
         <select id="produto" onchange="atualizarValorTotal()">
+            <option value="" disabled selected>Selecione um produto</option>
             {% for produto in produtos %}
                 <option value="{{ produto.id }}" data-preco="{{ produto.preco_compra }}">{{ produto.nome }}</option>
             {% endfor %}
         </select>
+        
+        
     </div>
 
     <div class="form-group">

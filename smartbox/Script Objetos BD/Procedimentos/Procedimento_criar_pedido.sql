@@ -1,22 +1,18 @@
-CREATE OR REPLACE PROCEDURE p_criar_pedido(p_admin_id BIGINT)
+CREATE OR REPLACE PROCEDURE p_criar_pedido(
+    p_fornecedor_id BIGINT,
+    p_admin_id BIGINT,
+    p_metodo_pagamento VARCHAR(10),
+	p_estado VARCHAR(10),
+    p_data_pedido DATE,
+    p_valor_total DECIMAL(10,2)
+)
 LANGUAGE plpgsql
 AS $$
-DECLARE 
-    v_pedido_id BIGINT;
-    v_fornecedor_id BIGINT;
 BEGIN
-    -- Recupera o ID do único fornecedor
-    SELECT id INTO v_fornecedor_id FROM core_fornecedorbackup LIMIT 1;
-
-    -- Cria o pedido
+    -- Insere o pedido na tabela
     INSERT INTO core_pedido (fornecedor_id, admin_id, metodo_pagamento, estado, data_pedido, valor_total)
-    VALUES (v_fornecedor_id, p_admin_id, 'Cartao', 'Enviado', CURRENT_DATE, 0)
-    RETURNING id INTO v_pedido_id;
-
-    -- Adiciona detalhes do pedido com os produtos que precisam de reposição
-    INSERT INTO core_detalhespedido (pedido_id, produto_id, quantidade, preco_unidade)
-    SELECT v_pedido_id, id, 10, preco_compra  -- Repondo 10 unidades por padrão
-    FROM core_produto WHERE quantidade_disponivel <= 5;
-
+    VALUES (p_fornecedor_id, p_admin_id, p_metodo_pagamento, p_estado, p_data_pedido, p_valor_total);
 END;
 $$;
+
+CALL p_criar_pedido(1,1,'MBway','Enviado', CURRENT_DATE, 333);
