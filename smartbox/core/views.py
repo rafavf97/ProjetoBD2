@@ -405,4 +405,57 @@ def confirmar_pedido(request):
 
     return JsonResponse({"success": False, "error": "Método inválido!"}, status=405)
 
+def historico_pedidos(request):
+    """Exibe o histórico de pedidos"""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT * FROM f_listar_pedidos() ORDER BY f_data_pedido ASC")
+            rows = cursor.fetchall()
+        
+        pedidos = [
+            {
+                "id": row[0],
+                "fornecedor": row[1],
+                "admin": row[2],
+                "metodo_pagamento": row[3],
+                "estado": row[4],
+                "data_pedido": row[5],
+                "valor_total": row[6],
+            }
+            for row in rows
+        ]
+
+    except Exception as e:
+        print(f"Erro ao listar pedidos: {e}")
+        pedidos = []
+
+    return render(request, "core/historico_pedidos.html", {"pedidos": pedidos})
+
+def detalhes_pedido_admin(request, pedido_id):
+    """Exibe os detalhes de um pedido específico"""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT * FROM f_listar_pedido_detalhado(%s)", [pedido_id])
+            row = cursor.fetchone()
+
+        if row:
+            pedido = {
+                "id": row[0],
+                "fornecedor": row[1],
+                "admin": row[2],
+                "metodo_pagamento": row[3],
+                "estado": row[4],
+                "data_pedido": row[5],
+                "valor_total": row[6],
+            }
+        else:
+            pedido = None
+
+    except Exception as e:
+        print(f"Erro ao buscar detalhes do pedido: {e}")
+        pedido = None
+
+    return render(request, "core/detalhes_pedido_admin.html", {"pedido": pedido})
+
+
 #FIM PEDIDOS

@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Detalhes do Pedido {{ pedido.id }} - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 60%;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        padding: 20px;
+    }
+
+    .details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #4fb8d6;
+    }
+
+    .buttons {
+        margin-top: 20px;
+    }
+
+    .buttons a {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        color: white;
+        margin: 5px;
+    }
+
+    .back-button {
+        background-color: red;
+    }
+</style>
+
+<div class="container">
+    <h2>Detalhes do Pedido {{ pedido.id }}</h2>
+
+    <table class="details-table">
+        <tr>
+            <th>Fornecedor</th>
+            <td>{{ pedido.fornecedor }}</td>
+        </tr>
+        <tr>
+            <th>Administrador</th>
+            <td>{{ pedido.admin }}</td>
+        </tr>
+        <tr>
+            <th>Método de Pagamento</th>
+            <td>{{ pedido.metodo_pagamento }}</td>
+        </tr>
+        <tr>
+            <th>Estado</th>
+            <td>{{ pedido.estado }}</td>
+        </tr>
+        <tr>
+            <th>Data do Pedido</th>
+            <td>{{ pedido.data_pedido }}</td>
+        </tr>
+        <tr>
+            <th>Valor Total</th>
+            <td>{{ pedido.valor_total }}€</td>
+        </tr>
+    </table>
+
+    <div class="buttons">
+        <a href="{% url 'historico_pedidos' %}" class="back-button">Voltar</a>
+    </div>
+</div>
+
+{% endblock %}

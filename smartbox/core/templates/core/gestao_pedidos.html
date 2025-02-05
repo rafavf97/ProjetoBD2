@@ -79,8 +79,11 @@
         Valor Total: <span id="valorTotal">0</span>€
     </div>
 
-    <button onclick="confirmarPedido()">Confirmar Pedido</button>
-    <button onclick="cancelarPedido()" style="background-color: red;">Cancelar</button>
+    <button onclick="confirmarPedido()">CONFIRMAR PEDIDO</button>
+    <button onclick="cancelarPedido()" style="background-color: red;">CANCELAR</button>
+    <button onclick="window.location.href='{% url 'historico_pedidos' %}'" style="background-color: blue;">
+        HISTÓRICO PEDIDOS
+    </button>
 </div>
 
 <script>
