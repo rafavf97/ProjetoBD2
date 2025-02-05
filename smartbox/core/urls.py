@@ -31,5 +31,4 @@ urlpatterns = [
     path('perfil/<int:cliente_id>/', views.perfil, name='perfil'),
     path('faturas/<int:cliente_id>/', views.faturas, name='faturas'),
     path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='editar_cliente'),
-
 ]
