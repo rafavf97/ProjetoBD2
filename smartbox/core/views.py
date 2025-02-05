@@ -16,6 +16,7 @@ from django.db import connection
 from django.shortcuts import render, get_object_or_404
 from core.models import Cliente
 from datetime import date
+import datetime
 
 # Create your views here.
 
@@ -388,15 +389,23 @@ def gestao_pedidos(request):
 
     return render(request, "core/gestao_pedidos.html", {"produtos": produtos})
 
+import json
+import datetime
+from django.http import JsonResponse
+from django.db import connection
+from core.models import Produto, FornecedorBackup, Administrador
+
 def confirmar_pedido(request):
-    """Confirma um pedido usando procedimentos armazenados no PostgreSQL"""
+    """Recebe um pedido do formulário e insere no banco de dados, gerando também uma fatura."""
     if request.method == "POST":
         try:
+            # Captura os dados enviados pelo fetch
             data = json.loads(request.body)
             produto_id = data.get("produto_id")
             quantidade = int(data.get("quantidade"))
-            metodo_pagamento = data.get("metodo_pagamento")
+            metodo_pagamento = data.get("metodo_pagamento")  # 🔹 Obtém o método de pagamento
 
+            # Verifica se os dados são válidos
             if not produto_id or quantidade <= 0 or not metodo_pagamento:
                 return JsonResponse({"success": False, "error": "Dados inválidos!"}, status=400)
 
@@ -405,43 +414,53 @@ def confirmar_pedido(request):
             preco_compra = produto.preco_compra
             valor_total = preco_compra * quantidade
 
-            # Obtém o fornecedor e o admin (assumindo que só há um fornecedor e admin cadastrados)
+            # Obtém o fornecedor (assumindo que há apenas um fornecedor na base)
             fornecedor = FornecedorBackup.objects.first()
-            admin = Administrador.objects.first()
-
             if not fornecedor:
                 return JsonResponse({"success": False, "error": "Nenhum fornecedor cadastrado!"}, status=400)
 
+            # Obtém um administrador para registrar o pedido
+            admin = Administrador.objects.first()
             if not admin:
                 return JsonResponse({"success": False, "error": "Nenhum administrador encontrado!"}, status=400)
 
-            # 🔹 1. Criar Pedido no PostgreSQL
+            # Obtém a data atual corretamente em Python
+            data_fatura = datetime.date.today()
+
+            # Inserindo o pedido na tabela core_pedido via PROCEDIMENTO
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "CALL p_criar_pedido(%s, %s, %s, %s, %s, %s)",
-                    [fornecedor.id, admin.id, metodo_pagamento, 'Enviado', date.today(), valor_total]
+                    "CALL p_criar_pedido(%s, %s, %s, 'Enviado', %s, %s)",
+                    [fornecedor.id, admin.id, metodo_pagamento, data_fatura, valor_total]
+                )
+                
+                # Recupera o ID do último pedido inserido
+                cursor.execute("SELECT MAX(id) FROM core_pedido")
+                pedido_id = cursor.fetchone()[0]
+
+            # Inserindo os detalhes do pedido na tabela core_detalhespedido via PROCEDIMENTO
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "CALL p_criar_detalhes_pedido(%s, %s, %s, %s)",
+                    [pedido_id, produto.id, quantidade, preco_compra]
                 )
 
-            # 🔹 2. Obter o ID do último pedido inserido
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT MAX(id) FROM core_pedido")
-                pedido_id = cursor.fetchone()[0]  # Obtém o ID do último pedido
-
-            # 🔹 3. Criar Detalhes do Pedido no PostgreSQL
-            with connection.cursor() as cursor:
-                cursor.execute("CALL p_criar_detalhes_pedido(%s, %s, %s, %s)", 
-                               [pedido_id, produto.id, quantidade, preco_compra])
-
-            # 🔹 4. Atualizar Estoque após Pedido
+            # Atualizando o estoque via PROCEDIMENTO
             with connection.cursor() as cursor:
                 cursor.execute("CALL p_atualizar_stock_pedido(%s)", [pedido_id])
 
-            return JsonResponse({"success": True})
+            # 🔹 Inserindo a fatura do pedido via PROCEDIMENTO 🔹
+            with connection.cursor() as cursor:
+                cursor.execute("CALL p_criar_fatura(%s, %s, %s, %s)",
+                    [data_fatura, valor_total, pedido_id, None])  # Passando NULL para encomenda_id
+
+            return JsonResponse({"success": True})  # Responde com sucesso
 
         except Exception as e:
             return JsonResponse({"success": False, "error": str(e)}, status=500)
 
     return JsonResponse({"success": False, "error": "Método inválido!"}, status=405)
+
 
 def historico_pedidos(request):
     """Exibe o histórico de pedidos"""
@@ -498,6 +517,7 @@ def detalhes_pedido_admin(request, pedido_id):
 
 #FIM PEDIDOS
 
+
 #_________________________________________________________________________
 #___________________________MONGODB_______________________________________
 
@@ -535,3 +555,58 @@ def obter_vendas_10_dias(request):
     return resultado
 #_________________________________________________________________________
 #_________________________________________________________________________
+=======
+#FATURAS
+
+def gestao_faturas_admin(request):
+    """Lista todas as faturas relacionadas a pedidos na página de gestão de faturas"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_pedidos() ORDER BY fatura_id ASC")
+        rows = cursor.fetchall()
+
+    faturas = [
+        {
+            "id": row[0],
+            "data_fatura": row[1],
+            "valor_total": row[2],
+            "pedido_id": row[3],
+        }
+        for row in rows
+    ]
+
+    return render(request, "core/gestao_faturas_admin.html", {"faturas": faturas})
+
+def detalhes_fatura_admin(request, fatura_id):
+    """Exibe os detalhes completos de uma fatura associada a um pedido."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_pedido(%s)", [fatura_id])
+        row = cursor.fetchone()
+
+    if row:
+        fatura = {
+            "fatura_id": row[0],
+            "administrador_nome": row[1],
+            "administrador_email": row[2],
+            "administrador_telefone": row[3],
+            "administrador_nif_empresa": row[4],
+            "administrador_endereco_empresa": row[5],
+            "fornecedor_nome": row[6],
+            "fornecedor_email": row[7],
+            "fornecedor_telefone": row[8],
+            "fornecedor_nif": row[9],
+            "fornecedor_endereco": row[10],
+            "produto_nome": row[11],
+            "produto_preco_unitario": row[12],
+            "produto_quantidade": row[13],
+            "pedido_valor_total": row[14],
+            "pedido_data": row[15],
+            "pedido_estado": row[16],
+            "pedido_metodo_pagamento": row[17],
+        }
+    else:
+        fatura = None
+
+    return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura})
+
+#FIM FATURAS
+

@@ -45,8 +45,12 @@
     <div class="grid">
         <a href="{% url 'gerir_user' %}"><button>UTILIZADORES</button></a>
         <button>ENCOMENDAS</button>
+
         <button>FATURAÇÃO</button>
         <button onclick="window.location.href='{% url 'pagina_grafico' %}'">VENDAS</button>
+
+        <button onclick="window.location.href='{% url 'gestao_faturas_admin' %}'">FATURAS</button>
+        <button>VENDAS</button>
         <button onclick="window.location.href='{% url 'gestao_pedidos' %}'">PEDIDOS</button>
         <a href="{% url 'gerir_produtos' %}"><button>PRODUTOS</button></a>
     </div>
