@@ -1,2 +1,54 @@
-<h1>Bem-vindo, Administrador!</h1>
-<a href="{% url 'logout' %}">Sair</a>
+{% extends 'core/base.html' %}
+
+{% block title %}Admin Dashboard - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #eee;
+        font-family: Arial, sans-serif;
+        text-align: center;
+    }
+  .container {
+        width: 80%;
+        margin: 50px auto;
+        background: #6ecff6;
+        padding: 20px;
+        border-radius: 10px;
+    }
+  .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* Define 3 colunas com largura igual */
+        gap: 20px;
+        padding: 20px;
+    }
+  .grid a {  /* Remove o sublinhado dos links */
+        text-decoration: none;
+    }
+  .grid button {
+        padding: 20px;
+        border: 1px solid black;
+        background: white;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 5px;
+        width: 100%; /* Faz com que os botões ocupem toda a largura da célula da grade */
+    }
+  .grid button:hover {
+        background: #ddd;
+    }
+</style>
+
+<div class="container">
+    <h1>SMARTBOX | ADMIN CENTER</h1>
+    <div class="grid">
+        <a href="{% url 'gerir_user' %}"><button>UTILIZADORES</button></a>
+        <button>ENCOMENDAS</button>
+        <button onclick="window.location.href='{% url 'gestao_faturas_admin' %}'">FATURAS</button>
+        <button onclick="window.location.href='{% url 'pagina_grafico' %}'">VENDAS</button>
+        <button onclick="window.location.href='{% url 'gestao_pedidos' %}'">PEDIDOS</button>
+        <a href="{% url 'gerir_produtos' %}"><button>PRODUTOS</button></a>
+    </div>
+</div>
+{% endblock %}

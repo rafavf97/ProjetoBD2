@@ -1,0 +1,11 @@
+--PROCEDIMENTO PARA APAGAR UM PRODUTO ATRAVES DO ID
+CREATE OR REPLACE PROCEDURE p_apagar_produto(p_id_produto INT)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM core_produto WHERE id = p_id_produto;
+END;
+$$;
+
+CALL p_apagar_produto(/*ID DO PRODUTO A APAGAR*/1);
+--FIM PROCEDIMENTO APAGAR PRODUTO ID

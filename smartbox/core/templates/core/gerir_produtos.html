@@ -1,0 +1,206 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Gerir Produtos - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        overflow: hidden;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .actions {
+        margin: 20px 0;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .actions button, .actions input {
+        background-color: white;
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .actions button:hover {
+        background-color: #ddd;
+    }
+
+    .product-list {
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 500px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: left;
+        word-wrap: break-word;
+        overflow: hidden;
+        max-width: 200px;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>SMARTBOX | ADMIN CENTER</h1>
+    </div>
+
+    <h2>GERIR PRODUTOS</h2>
+
+    <div class="actions">
+        <button id="create-product-button">CRIAR NOVO PRODUTO</button>
+        <input type="text" id="search-product" placeholder="Pesquisar produto...">
+    </div>
+
+    <div class="product-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NOME</th>
+                    <th>DESCRIÇÃO</th>
+                    <th>QUANTIDADE DISPONÍVEL</th>
+                    <!--th>QUANTIDADE RESERVADA</th-->
+                    <th>PREÇO COMPRA</th>
+                    <th>PREÇO VENDA</th>
+                    <th>AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for core_produto in produtos %} 
+                <tr>
+                    <td>{{ core_produto.id }}</td>
+                    <td>{{ core_produto.nome }}</td>
+                    <td>{{ core_produto.descricao }}</td>
+                    <td>{{ core_produto.quantidade_disponivel }}</td>
+                    <!--td>{{ core_produto.quantidade_reservada }}</td-->
+                    <td>{{ core_produto.preco_compra }}</td>
+                    <td>{{ core_produto.preco_venda }}</td> 
+                    <td>
+                        <button data-product-id="{{ core_produto.id }}" class="details-button">+</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const homeButton = document.querySelector('#home-button');
+    if (homeButton) {
+        homeButton.addEventListener('click', () => {
+            window.location.href = "{% url 'admin_dashboard' %}";
+        });
+    }
+
+    const logoutButton = document.querySelector('#logout-button');
+    if (logoutButton) {
+        logoutButton.addEventListener('click', () => {
+            window.location.href = "{% url 'logout' %}";
+        });
+    }
+
+    const createProductButton = document.querySelector('#create-product-button');
+    if (createProductButton) {
+        createProductButton.addEventListener('click', () => {
+            window.location.href = "{% url 'criar_produto' %}";
+        });
+    }
+
+    document.getElementById("search-product").addEventListener("input", function() {
+        let searchQuery = this.value.trim();
+
+        fetch(`/pesquisar_produto/?query=${searchQuery}`)
+            .then(response => response.json())
+            .then(produtos => {
+                let tableBody = document.querySelector("tbody");
+                tableBody.innerHTML = "";
+
+                if (produtos.length === 0 && searchQuery === "") {
+                    fetch(`/pesquisar_produto/?query=todos`)
+                        .then(response => response.json())
+                        .then(data => preencherTabela(data));
+                } else {
+                    preencherTabela(produtos);
+                }
+            })
+            .catch(error => console.error("Erro na pesquisa:", error));
+    });
+
+    function preencherTabela(produtos) {
+        let tableBody = document.querySelector("tbody");
+        tableBody.innerHTML = "";
+
+        produtos.forEach(produto => {
+            let row = `<tr>
+                <td>${produto.id}</td>
+                <td>${produto.nome}</td>
+                <td>${produto.descricao}</td>
+                <td>${produto.quantidade_disponivel}</td>
+                <td>${produto.quantidade_reservada}</td>
+                <td>${produto.preco_compra}</td>
+                <td>${produto.preco_venda}</td>
+                <td>
+                    <button data-product-id="${produto.id}" class="details-button">+</button>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+
+        atualizarBotoesDetalhes();
+    }
+
+    function atualizarBotoesDetalhes() {
+        document.querySelectorAll(".details-button").forEach(button => {
+            button.addEventListener("click", function() {
+                let productId = this.dataset.productId;
+                if (productId) {
+                    window.location.href = `/detalhes_produto_admin/${productId}/`;
+                }
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        atualizarBotoesDetalhes();
+    });
+</script>
+{% endblock %}

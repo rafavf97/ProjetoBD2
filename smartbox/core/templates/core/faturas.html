@@ -1,0 +1,30 @@
+{% extends 'core/cliente_base.html' %}
+
+{% block title %}Faturas - Cliente{% endblock %}
+
+{% block content %}
+<!--<h1>Faturas</h1>
+<p>Aqui você poderá visualizar suas faturas.</p>-->
+<h1>
+    <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Faturas</a>
+    <a href="{{ request.META.HTTP_REFERER }}" class="btn btn-default">VOLTAR</a>
+</h1>
+<style>
+    .btn {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        margin: 5px;
+        display: inline-block;
+    }
+    .btn-default {
+        background-color: #2196f3;
+        color: white;
+        border: none;
+    }
+    .btn-default:hover {
+        background-color: #1e87d1;
+    }
+</style>
+{% endblock %}

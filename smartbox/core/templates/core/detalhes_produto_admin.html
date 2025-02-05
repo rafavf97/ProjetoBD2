@@ -1,0 +1,117 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Produto {{ produto.id }}{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 80%;
+        max-width: 900px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background-color: white;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .info-table th, .info-table td {
+        border: 1px solid #000;
+        padding: 12px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .info-table th {
+        background-color: #4fb8d6;
+        font-weight: bold;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center; /* Centraliza os botões */
+        gap: 15px; /* Espaço entre os botões */
+        margin-top: 20px;
+    }
+
+    .buttons button {
+        width: 220px; /* Tamanho uniforme */
+        padding: 12px 0;
+        background-color: #4a4a4a;
+        color: white;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .buttons button:hover {
+        background-color: #333;
+    }
+</style>
+
+<div class="container">
+    <h2>PRODUTO ID: {{ produto.id }}</h2>
+
+    <form method="POST" action="{% url 'editar_produto' produto.id %}">
+        {% csrf_token %}
+        <table class="info-table">
+            <tr>
+                <th>Nome</th>
+                <td><input type="text" name="nome" value="{{ produto.nome }}" required></td>
+                <th>Quantidade Disponível</th>
+                <td><input type="text" name="quantidade_disponivel" value="{{ produto.quantidade_disponivel }}" required></td>
+            </tr>
+            <tr>
+                <th>Descrição</th>
+                <td><input type="text" name="descricao" value="{{ produto.descricao }}" required></td>
+                <th>Quantidade Reservada</th>
+                <td><input type="text" name="quantidade_reservada" value="{{ produto.quantidade_reservada }}" required></td>
+            </tr>
+            <tr>
+                <th>Preço Compra</th>
+                <td><input type="text" name="preco_compra" value="{{ produto.preco_compra }}" required></td>
+                <th>Preço Venda</th>
+                <td><input type="text" name="preco_venda" value="{{ produto.preco_venda }}" required></td>
+            </tr>
+        </table>
+
+        <div class="buttons">
+            <button type="submit">GUARDAR ALTERAÇÕES</button>
+
+            <button type="button" onclick="confirmarApagarProduto('{% url 'apagar_produto' produto.id %}')">
+                APAGAR PRODUTO
+            </button>
+
+            <button type="button" onclick="window.location.href='{% url 'gerir_produtos' %}'">
+                VOLTAR
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function confirmarApagarProduto(url) {
+        if (confirm('Tem certeza que deseja apagar este produto?')) {
+            window.location.href = url;
+        }
+    }
+</script>
+
+{% endblock %}

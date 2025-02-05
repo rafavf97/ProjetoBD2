@@ -1,24 +1,24 @@
 --PROCEDIMENO PARA ATUALIZAR UM CLIENTE
 CREATE OR REPLACE PROCEDURE p_atualizar_cliente(
-    p_id_cliente INT,
-    p_nome VARCHAR(100),
-    p_email VARCHAR(100),
-    p_password VARCHAR(50),
-    p_telefone INT,
-    p_nif INT,
-    p_endereco VARCHAR(200)
+    p_id_cliente bigINT,
+    p_nome_c VARCHAR(100),
+    p_email_c VARCHAR(100),
+    p_password_c VARCHAR(50),
+    p_telefone_c INT,
+    p_nif_c INT,
+    p_endereco_c VARCHAR(200)
 )
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    UPDATE Clientes
-    SET Nome_Cliente = p_nome,
-        Email_Cliente = p_email,
-        Password_Cliente = p_password,
-        Telefone_Cliente = p_telefone,
-        NIF_Cliente = p_nif,
-        Endereco_Cliente = p_endereco
-    WHERE ID_Cliente = p_id_cliente;
+    UPDATE core_cliente
+    SET nome = p_nome_c,
+        email = p_email_c,
+        password = p_password_c,
+        telefone = p_telefone_c,
+        nif = p_nif_c,
+        endereco = p_endereco_c
+    WHERE id = p_id_cliente;
 END;
 $$;
 

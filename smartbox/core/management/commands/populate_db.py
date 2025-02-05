@@ -30,6 +30,14 @@ class Command(BaseCommand):
                 "nif": 154786352,
                 "endereco": "Tv. Rua Nova de Jugueiros nº5",
             },
+            {
+                "nome": "Henrique Romeu",
+                "email": "HRomeu@hotmail.com",
+                "password": "Soulindo123",
+                "telefone": 969696969,
+                "nif": 969696969,
+                "endereco": "Rua das 3 casas, casa nº28",
+            },
         ]
 
         admin_data = {

@@ -1,11 +1,11 @@
 --PROCEDIMENTO PARA APAGAR UM CLIENTE ATRAVES DO ID
-CREATE OR REPLACE PROCEDURE apagar_cliente(p_id_cliente INT)
+CREATE OR REPLACE PROCEDURE p_apagar_cliente(p_id_cliente INT)
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    DELETE FROM Clientes WHERE ID_Cliente = p_id_cliente;
+    DELETE FROM core_cliente WHERE id = p_id_cliente;
 END;
 $$;
 
-CALL apagar_cliente(/*ID DO CLIENTE A APAGAR*/1);
+CALL p_apagar_cliente(/*ID DO CLIENTE A APAGAR*/1);
 --FIM PROCEDIMENTO APAGAR CLIENTE ID
