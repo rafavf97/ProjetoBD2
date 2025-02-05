@@ -520,9 +520,9 @@ def detalhes_pedido_admin(request, pedido_id):
 #FATURAS
 
 def gestao_faturas_admin(request):
-    """Lista todas as faturas na página de gestão de faturas"""
+    """Lista todas as faturas relacionadas a pedidos na página de gestão de faturas"""
     with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM core_fatura ORDER BY id ASC")
+        cursor.execute("SELECT * FROM f_listar_faturas_pedidos() ORDER BY fatura_id ASC")
         rows = cursor.fetchall()
 
     faturas = [
@@ -531,7 +531,6 @@ def gestao_faturas_admin(request):
             "data_fatura": row[1],
             "valor_total": row[2],
             "pedido_id": row[3],
-            "encomenda_id": row[4]
         }
         for row in rows
     ]
@@ -539,27 +538,35 @@ def gestao_faturas_admin(request):
     return render(request, "core/gestao_faturas_admin.html", {"faturas": faturas})
 
 def detalhes_fatura_admin(request, fatura_id):
-    """Exibe os detalhes de uma fatura específica."""
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT * FROM core_fatura WHERE id = %s", [fatura_id])
-            fatura = cursor.fetchone()
+    """Exibe os detalhes completos de uma fatura associada a um pedido."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_pedido(%s)", [fatura_id])
+        row = cursor.fetchone()
 
-        if not fatura:
-            return HttpResponse("Fatura não encontrada.", status=404)
-
-        # Estruturar os dados conforme a ordem correta
-        fatura_data = {
-            "id": fatura[0],
-            "data_fatura": fatura[1],
-            "valor_total": fatura[2],
-            "pedido_id": fatura[3]
+    if row:
+        fatura = {
+            "fatura_id": row[0],
+            "administrador_nome": row[1],
+            "administrador_email": row[2],
+            "administrador_telefone": row[3],
+            "administrador_nif_empresa": row[4],
+            "administrador_endereco_empresa": row[5],
+            "fornecedor_nome": row[6],
+            "fornecedor_email": row[7],
+            "fornecedor_telefone": row[8],
+            "fornecedor_nif": row[9],
+            "fornecedor_endereco": row[10],
+            "produto_nome": row[11],
+            "produto_preco_unitario": row[12],
+            "produto_quantidade": row[13],
+            "pedido_valor_total": row[14],
+            "pedido_data": row[15],
+            "pedido_estado": row[16],
+            "pedido_metodo_pagamento": row[17],
         }
+    else:
+        fatura = None
 
-        return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura_data})
-
-    except Exception as e:
-        return HttpResponse(f"Erro ao carregar detalhes da fatura: {e}", status=500)
-
+    return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura})
 
 #FIM FATURAS

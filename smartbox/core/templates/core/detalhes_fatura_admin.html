@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 
-{% block title %}Detalhes da Fatura #{{ fatura.id }}{% endblock %}
+{% block title %}Detalhes da Fatura - SmartBox{% endblock %}
 
 {% block content %}
 <style>
@@ -9,10 +9,9 @@
         padding: 20px;
         border-radius: 20px;
         margin: 20px auto;
-        width: 50%;
+        width: 60%;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         text-align: center;
-        padding: 20px;
     }
 
     table {
@@ -29,7 +28,6 @@
 
     th {
         background-color: #4fb8d6;
-        font-size: 14px;
         text-transform: uppercase;
     }
 
@@ -41,29 +39,36 @@
         cursor: pointer;
         border-radius: 5px;
         font-weight: bold;
+        margin-top: 20px;
     }
 </style>
 
 <div class="container">
-    <h1>SMARTBOX | DETALHES DA FATURA #{{ fatura.id }}</h1>
+    <h2>SMARTBOX | DETALHES DA FATURA #{{ fatura.fatura_id }}</h2>
 
     <table>
-        <tr>
-            <th>Data da Fatura</th>
-            <td>{{ fatura.data_fatura }}</td>
-        </tr>
-        <tr>
-            <th>Valor Total</th>
-            <td>{{ fatura.valor_total }} €</td>
-        </tr>
-        <tr>
-            <th>Pedido Associado</th>
-            <td>{{ fatura.pedido_id }}</td>
-        </tr>
+        <tr><th>Nome do Administrador</th> <td>{{ fatura.administrador_nome }}</td></tr>
+        <tr><th>Email do Administrador</th> <td>{{ fatura.administrador_email }}</td></tr>
+        <tr><th>Telefone do Administrador</th> <td>{{ fatura.administrador_telefone }}</td></tr>
+        <tr><th>NIF da Empresa</th> <td>{{ fatura.administrador_nif_empresa }}</td></tr>
+        <tr><th>Endereço da Empresa</th> <td>{{ fatura.administrador_endereco_empresa }}</td></tr>
+        
+        <tr><th>Nome do Fornecedor</th> <td>{{ fatura.fornecedor_nome }}</td></tr>
+        <tr><th>Email do Fornecedor</th> <td>{{ fatura.fornecedor_email }}</td></tr>
+        <tr><th>Telefone do Fornecedor</th> <td>{{ fatura.fornecedor_telefone }}</td></tr>
+        <tr><th>NIF do Fornecedor</th> <td>{{ fatura.fornecedor_nif }}</td></tr>
+        <tr><th>Endereço do Fornecedor</th> <td>{{ fatura.fornecedor_endereco }}</td></tr>
+
+        <tr><th>Produto Comprado</th> <td>{{ fatura.produto_nome }}</td></tr>
+        <tr><th>Preço Unitário</th> <td>{{ fatura.produto_preco_unitario }} €</td></tr>
+        <tr><th>Quantidade Comprada</th> <td>{{ fatura.produto_quantidade }}</td></tr>
+        <tr><th>Valor Total do Pedido</th> <td>{{ fatura.pedido_valor_total }} €</td></tr>
+        <tr><th>Data do Pedido</th> <td>{{ fatura.pedido_data }}</td></tr>
+        <tr><th>Estado do Pedido</th> <td>{{ fatura.pedido_estado }}</td></tr>
+        <tr><th>Método de Pagamento</th> <td>{{ fatura.pedido_metodo_pagamento }}</td></tr>
     </table>
 
-    <br>
-    <button class="back-button" onclick="window.history.back()">VOLTAR</button>
+    <button class="back-button" onclick="window.location.href='{% url 'gestao_faturas_admin' %}'">VOLTAR</button>
 </div>
 
 {% endblock %}
