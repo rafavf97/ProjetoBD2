@@ -521,7 +521,7 @@ def detalhes_pedido_admin(request, pedido_id):
 
 #FIM PEDIDOS
 
-#FATURAS
+#FATURAS PEDIDOS
 
 def gestao_faturas_admin(request):
     """Lista todas as faturas relacionadas a pedidos na página de gestão de faturas"""
@@ -573,4 +573,13 @@ def detalhes_fatura_admin(request, fatura_id):
 
     return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura})
 
-#FIM FATURAS
+#FIM FATURAS PEDIDOS
+
+#ENCOMENDAS ADMIN
+#FIM ENCOMENDAS ADMIN
+
+#FATURAS ENCOMENDAS
+#FIM FATURAS ENCOMENDAS
+
+#ENCOMENDAS CLIENTES
+#FIM ENCOMENDAS CLIENTES
