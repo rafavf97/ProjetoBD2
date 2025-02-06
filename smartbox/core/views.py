@@ -17,6 +17,7 @@ from django.shortcuts import render, get_object_or_404
 from core.models import Cliente
 from datetime import date
 import datetime
+from django.contrib import messages
 
 # Create your views here.
 
@@ -574,3 +575,65 @@ def detalhes_fatura_admin(request, fatura_id):
     return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura})
 
 #FIM FATURAS
+
+#MOSTRAR PRODUTOS PARA O CLIENTE
+
+def comprar(request, cliente_id):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_produtos()")
+        produtos = cursor.fetchall()
+    
+    return render(request, "core/comprar.html", {
+        "produtos": produtos,
+        "cliente_id": cliente_id  # Certifique-se de que este valor está no contexto!
+    })
+
+
+
+
+
+def cliente_encomendar(request, cliente_id):
+    with connection.cursor() as cursor:
+        # Buscar detalhes do produto selecionado
+        produto_id = request.GET.get("produto_id") 
+        cursor.execute("SELECT * FROM f_listar_produtos() WHERE id_p = %s", [produto_id])
+        produto = cursor.fetchone()
+
+    if request.method == "POST":
+        quantidade = int(request.POST.get("quantidade"))
+        metodo_pagamento = request.POST.get("metodo_pagamento")
+
+        if quantidade > produto[3]:  # Verifica se há estoque suficiente
+            messages.error(request, "Quantidade insuficiente em estoque!")
+            return redirect("cliente_encomendar", cliente_id=cliente_id, produto_id=produto_id)
+
+        with connection.cursor() as cursor:
+            # Criar a encomenda
+            cursor.execute(
+                "CALL p_criar_encomenda(%s, %s, %s, %s, %s, %s)",
+                [cliente_id, 1, metodo_pagamento, "Pendente", date.today(), quantidade * produto[6]]
+            )
+
+            # Recuperar o ID da última encomenda criada
+            cursor.execute("SELECT id FROM core_encomenda ORDER BY id DESC LIMIT 1")
+            encomenda_id = cursor.fetchone()[0]
+
+            # Criar detalhes da encomenda
+            cursor.execute(
+                "CALL p_criar_detalhes_encomenda(%s, %s, %s, %s)",
+                [encomenda_id, produto_id, quantidade, produto[6]]
+            )
+
+            # Atualizar o estoque do produto
+            cursor.execute(
+                "UPDATE core_produto SET quantidade_disponivel = quantidade_disponivel - %s WHERE id = %s",
+                [quantidade, produto_id]
+            )
+
+        messages.success(request, "Compra realizada com sucesso!")
+        return redirect("cliente_dashboard", cliente_id=cliente_id)
+    print("CLIENTE ID:", cliente_id)
+    return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id})
+
+
+
