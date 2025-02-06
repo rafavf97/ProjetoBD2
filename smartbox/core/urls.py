@@ -7,6 +7,7 @@ from django.urls import path
 
 from core.views import pagina_grafico, obter_vendas_10_dias  
 
+
 urlpatterns = [
     path('fornecedores/', views.listar_fornecedores, name='listar_fornecedores'),
     path('produtos/', views.listar_produtos, name='listar_produtos'),
@@ -44,6 +45,7 @@ urlpatterns = [
     
     path('pagina-grafico/', views.pagina_grafico, name='pagina_grafico'),
     path('obter-vendas-10-dias/', views.obter_vendas_10_dias, name='obter_vendas_10_dias'),
+    
     
     #_________________________________________________________________________
     #_________________________________________________________________________
