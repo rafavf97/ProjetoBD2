@@ -39,7 +39,7 @@
         text-align: center;
     }
 
-    input[type="number"] {
+    input[type="number"], select {
         width: 80%;
         padding: 10px;
         font-size: 16px;
@@ -48,13 +48,10 @@
         border: 1px solid #ccc;
     }
 
-    select {
-        width: 80%;
-        padding: 10px;
-        font-size: 16px;
-        border-radius: 5px;
-        border: 1px solid #ccc;
-        margin-bottom: 15px;
+    .valor-total {
+        font-size: 18px;
+        font-weight: bold;
+        margin-top: 15px;
     }
 
     .buttons {
@@ -83,7 +80,7 @@
 </style>
 
 <div class="container">
-    <h2>CARRINHO</h2>
+    <h2>Confirmar Compra</h2>
     <table>
         <tr>
             <th>Nome do Produto</th>
@@ -95,24 +92,31 @@
         </tr>
         <tr>
             <th>Quantidade Disponível</th>
-            <td id="quantidade-disponivel">{{ produto.3 }}</td>
+            <td>{{ produto.3 }}</td>
         </tr>
         <tr>
-            <th>Preço</th>
-            <td>{{ produto.6 }} €</td>
+            <th>Preço de Venda</th>
+            <td id="preco_unitario">{{ produto.6 }} €</td>
         </tr>
     </table>
 
-    <form method="POST" class="form-container" id="compra-form">
+    <form method="POST" class="form-container">
         {% csrf_token %}
+        
         <label for="quantidade">Quantidade:</label>
-        <input type="number" name="quantidade" id="quantidade" min="1" required>
+        <input type="number" id="quantidade" name="quantidade" min="1" required oninput="atualizarValorTotal()">
 
         <label for="metodo_pagamento">Método de Pagamento:</label>
         <select name="metodo_pagamento" required>
             <option value="MBway">MBway</option>
             <option value="Cartão">Cartão</option>
         </select>
+
+        <!-- Valor total abaixo do método de pagamento -->
+        <div class="valor-total">
+            <label>Valor Total:</label>
+            <span id="valor_total">0.00 €</span>
+        </div>
 
         <div class="buttons">
             <button type="submit">Confirmar</button>
@@ -122,20 +126,14 @@
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const form = document.getElementById("compra-form");
-        const quantidadeInput = document.getElementById("quantidade");
-        const quantidadeDisponivel = parseInt(document.getElementById("quantidade-disponivel").textContent);
+    function atualizarValorTotal() {
+        let quantidade = document.getElementById("quantidade").value;
+        let precoUnitario = parseFloat("{{ produto.6 }}");
+        let valorTotal = quantidade * precoUnitario;
 
-        form.addEventListener("submit", function (event) {
-            const quantidadeSelecionada = parseInt(quantidadeInput.value);
-
-            if (quantidadeSelecionada > quantidadeDisponivel) {
-                event.preventDefault(); // Impede o envio do formulário
-                alert("Quantidade não disponível!");
-            }
-        });
-    });
+        // Atualiza o valor total na interface
+        document.getElementById("valor_total").innerText = valorTotal.toFixed(2) + " €";
+    }
 </script>
 
 {% endblock %}
