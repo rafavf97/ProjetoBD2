@@ -18,6 +18,7 @@ from core.models import Cliente
 from datetime import date
 import datetime
 
+
 # Create your views here.
 
 #TESTES LIGAÇÕES POSTGRESL E MONGODB
@@ -393,6 +394,10 @@ def gestao_pedidos(request):
 
     return render(request, "core/gestao_pedidos.html", {"produtos": produtos})
 
+
+
+
+
 import json
 import datetime
 from django.http import JsonResponse
@@ -574,3 +579,118 @@ def detalhes_fatura_admin(request, fatura_id):
     return render(request, "core/detalhes_fatura_admin.html", {"fatura": fatura})
 
 #FIM FATURAS
+
+
+#=====================================================================================#
+#_____________________________Página Comprar__________________________________________#
+#=====================================================================================#
+
+from .models import Produto, Encomenda, DetalhesEncomenda
+
+
+def encomenda_cliente(request):
+    if request.method == 'POST':
+        # Recebe os dados do formulário
+        produtos = request.POST.getlist('produtos')  # Lista de IDs de produtos
+        quantidades = request.POST.getlist('quantidades')  # Quantidades dos produtos
+        metodo_pagamento = request.POST.get('metodo_pagamento')
+
+        # Verifica se o número de produtos e quantidades coincide
+        if len(produtos) != len(quantidades):
+            return render(request, 'erro.html', {'mensagem': 'Quantidade de produtos e quantidades não coincidem!'})
+
+        valor_total = 0
+        produtos_selecionados = []
+
+        # Loop para validar se há estoque suficiente para cada produto
+        for produto_id, quantidade in zip(produtos, quantidades):
+            produto = Produto.objects.get(id=produto_id)  # Usando o modelo Produto
+            quantidade = int(quantidade)
+
+            # Verifica se o estoque disponível é suficiente
+            if produto.quantidade_disponivel < quantidade:
+                return render(request, 'erro_estoque.html', {'produto': produto})  # Página de erro de estoque
+
+            valor_total += produto.preco_venda * quantidade
+            produtos_selecionados.append({
+                'produto': produto,
+                'quantidade': quantidade,
+                'preco': produto.preco_venda,
+            })
+
+        # Cria a encomenda se tudo estiver válido
+        encomenda = Encomenda.objects.create(
+            cliente=request.user.cliente,  # Assume-se que o usuário está logado e tem um cliente
+            admin=Administrador.objects.first(),  # Ou o admin correto, altere conforme necessário
+            metodo_pagamento=metodo_pagamento,
+            estado='Pendente',
+            data_encomenda=timezone.now(),
+            valor_total=valor_total,
+        )
+
+        # Registra os produtos na encomenda e atualiza o estoque
+        for item in produtos_selecionados:
+            produto = item['produto']
+            quantidade = item['quantidade']
+            preco = item['preco']
+
+            # Atualiza o estoque do produto
+            produto.quantidade_disponivel -= quantidade
+            produto.quantidade_reservada += quantidade
+            produto.save()
+
+            # Registra os detalhes do produto na encomenda
+            DetalhesEncomenda.objects.create(
+                encomenda=encomenda,
+                produto=produto,
+                quantidade=quantidade,
+                preco_unidade=preco,
+            )
+
+        return redirect('confirmacao_encomenda', encomenda_id=encomenda.id)
+
+    # Exibe todos os produtos se a requisição for GET
+    produtos = Produto.objects.all()  # Busca todos os produtos do modelo Produto
+    return render(request, 'encomenda_cliente.html', {'produtos': produtos})
+
+
+
+#_____________________________________________________________________________________
+#_____________________________Confirmar Encomenda_____________________________________
+
+def confirmar_encomenda(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+
+        produto_id = data.get('produto_id')
+        quantidade = data.get('quantidade')
+        metodo_pagamento = data.get('metodo_pagamento')
+
+        produto = Produto.objects.get(id=produto_id)
+
+        # Verifica se a quantidade solicitada é suficiente
+        if produto.quantidade_disponivel < int(quantidade):
+            return JsonResponse({'success': False, 'error': 'Estoque insuficiente para o produto selecionado.'})
+
+        # Criação da encomenda
+        encomenda = Encomenda.objects.create(
+            cliente=request.user,
+            metodo_pagamento=metodo_pagamento,
+            valor_total=produto.preco_venda * int(quantidade),
+            data_encomenda=timezone.now(),
+        )
+
+        # Adiciona o produto à encomenda
+        DetalhesEncomenda.objects.create(
+            encomenda=encomenda,
+            produto=produto,
+            quantidade=quantidade,
+            preco_unidade=produto.preco_venda,
+        )
+
+        # Atualiza o estoque do produto
+        produto.quantidade_disponivel -= int(quantidade)
+        produto.quantidade_reservada += int(quantidade)
+        produto.save()
+
+        return JsonResponse({'success': True})
