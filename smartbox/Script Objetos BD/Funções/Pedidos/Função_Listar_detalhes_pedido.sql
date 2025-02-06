@@ -31,7 +31,7 @@ BEGIN
     JOIN core_administrador administrador ON pedido.admin_id = administrador.id
     JOIN core_detalhespedido detalhes_pedido ON pedido.id = detalhes_pedido.pedido_id
     JOIN core_produto produto ON detalhes_pedido.produto_id = produto.id
-    WHERE pedido.id = pedido_identificador;
+    WHERE pedido.id = p_pedido_id;
 END;
 $$;
 

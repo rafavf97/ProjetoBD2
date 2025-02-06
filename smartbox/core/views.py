@@ -576,6 +576,67 @@ def detalhes_fatura_admin(request, fatura_id):
 #FIM FATURAS PEDIDOS
 
 #ENCOMENDAS ADMIN
+from django.shortcuts import render, redirect
+from django.db import connection
+
+# 1️⃣ Gestão de Encomendas (Lista)
+def gestao_encomendas(request):
+    """Exibe a gestão de encomendas para o administrador."""
+
+    with connection.cursor() as cursor:
+        # Buscar encomendas pendentes
+        cursor.execute("SELECT * FROM f_listar_encomendas_pendentes() ORDER BY data_da_encomenda ASC")
+        encomendas_pendentes = cursor.fetchall()
+
+        # Buscar encomendas enviadas
+        cursor.execute("SELECT * FROM f_listar_encomendas_enviadas() ORDER BY data_da_encomenda DESC")
+        encomendas_enviadas = cursor.fetchall()
+
+    return render(request, "core/gestao_encomendas.html", {
+        "encomendas_pendentes": encomendas_pendentes,
+        "encomendas_enviadas": encomendas_enviadas
+    })
+
+
+from django.db import connection
+from django.shortcuts import render, get_object_or_404
+
+def detalhes_encomenda_admin(request, encomenda_id):
+    """
+    Exibe os detalhes completos da encomenda, permitindo a confirmação de envio.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_detalhes_encomenda(%s)", [encomenda_id])
+        detalhes = cursor.fetchone()
+
+        # Se já estiver "Enviada", buscar a fatura associada
+        fatura = None
+        if detalhes and detalhes[9] == "Enviado":
+            cursor.execute("SELECT * FROM f_listar_faturas_encomendas() WHERE pedido_associado_id = %s", [encomenda_id])
+            fatura = cursor.fetchone()
+
+    return render(request, "core/detalhes_encomenda_admin.html", {
+        "detalhe": detalhes,
+        "fatura": fatura,
+        "encomenda_id": encomenda_id
+    })
+
+
+
+def confirmar_envio_encomenda(request, encomenda_id):
+    """
+    Confirma manualmente o envio de uma encomenda e gera a fatura automaticamente.
+    """
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("CALL p_confirmar_envio_encomenda_admin(%s)", [encomenda_id])
+        
+        messages.success(request, "Encomenda confirmada com sucesso e fatura gerada!")
+    except Exception as e:
+        messages.error(request, f"Erro ao confirmar encomenda: {e}")
+
+    return redirect('detalhes_encomenda_admin', encomenda_id=encomenda_id)
+
 #FIM ENCOMENDAS ADMIN
 
 #FATURAS ENCOMENDAS

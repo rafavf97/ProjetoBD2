@@ -1,0 +1,136 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Gestão de Encomendas - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    .table-wrapper {
+        margin: 20px 0;
+    }
+
+    .table-container {
+        max-height: 300px; /* Altura máxima da tabela */
+        overflow-y: auto;  /* Ativa o scroll vertical */
+        border: 1px solid black;
+        border-radius: 8px;
+        background: white;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        position: sticky;
+        top: 0;
+        background-color: #4fb8d6;
+        z-index: 2;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        text-transform: uppercase;
+    }
+
+    .action-button {
+        background-color: black;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+</style>
+
+<div class="container">
+    <h2>GESTÃO DE ENCOMENDAS</h2>
+
+    <div class="table-wrapper">
+        <h3>Encomendas Pendentes</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Método de Pagamento</th>
+                        <th>Estado</th>
+                        <th>Data</th>
+                        <th>Valor Total</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for encomenda in encomendas_pendentes %}
+                    <tr>
+                        <td>{{ encomenda.0 }}</td>
+                        <td>{{ encomenda.1 }}</td>
+                        <td>{{ encomenda.2 }}</td>
+                        <td>{{ encomenda.3 }}</td>
+                        <td>{{ encomenda.4 }}</td>
+                        <td>{{ encomenda.5 }} €</td>
+                        <td>
+                            <a href="{% url 'detalhes_encomenda_admin' encomenda.0 %}" class="action-button">+</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <h3>Encomendas Enviadas</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Método de Pagamento</th>
+                        <th>Estado</th>
+                        <th>Data</th>
+                        <th>Valor Total</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for encomenda in encomendas_enviadas %}
+                    <tr>
+                        <td>{{ encomenda.0 }}</td>
+                        <td>{{ encomenda.1 }}</td>
+                        <td>{{ encomenda.2 }}</td>
+                        <td>{{ encomenda.3 }}</td>
+                        <td>{{ encomenda.4 }}</td>
+                        <td>{{ encomenda.5 }} €</td>
+                        <td>
+                            <a href="{% url 'detalhes_encomenda_admin' encomenda.0 %}" class="action-button">+</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

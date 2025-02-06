@@ -44,7 +44,10 @@
     <h1>SMARTBOX | ADMIN CENTER</h1>
     <div class="grid">
         <a href="{% url 'gerir_user' %}"><button>UTILIZADORES</button></a>
-        <button>ENCOMENDAS</button>
+        <!--button>ENCOMENDAS</button-->
+        <a href="{% url 'gestao_encomendas' %}">
+            <button class="dashboard-button">ENCOMENDAS</button>
+        </a>
         <button onclick="window.location.href='{% url 'gestao_faturas_admin' %}'">FATURAS</button>
         <button>VENDAS</button>
         <button onclick="window.location.href='{% url 'gestao_pedidos' %}'">PEDIDOS</button>

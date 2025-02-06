@@ -1,0 +1,144 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Detalhes da Encomenda Nº{{ encomenda_id }}{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 50%;
+        max-width: 600px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        padding-bottom: 30px;
+    }
+
+    h2 {
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: left;
+        font-size: 16px;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-weight: bold;
+        text-align: left;
+        width: 50%;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .buttons button {
+        background-color: #4a4a4a;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 150px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+
+    .buttons button:hover {
+        background-color: #333;
+    }
+</style>
+
+<div class="container">
+    <h2>SMARTBOX | DETALHES DA ENCOMENDA Nº{{ encomenda_id }}</h2>
+
+    <table>
+        <tr>
+            <th>CLIENTE</th>
+            <td>{{ detalhe.1 }}</td>
+        </tr>
+        <tr>
+            <th>EMAIL</th>
+            <td>{{ detalhe.2 }}</td>
+        </tr>
+        <tr>
+            <th>TELEFONE</th>
+            <td>{{ detalhe.3 }}</td>
+        </tr>
+        <tr>
+            <th>PRODUTO</th>
+            <td>{{ detalhe.4 }}</td>
+        </tr>
+        <tr>
+            <th>PREÇO UNITÁRIO</th>
+            <td>{{ detalhe.5 }} €</td>
+        </tr>
+        <tr>
+            <th>QUANTIDADE</th>
+            <td>{{ detalhe.6 }}</td>
+        </tr>
+        <tr>
+            <th>VALOR TOTAL</th>
+            <td>{{ detalhe.7 }} €</td>
+        </tr>
+        <tr>
+            <th>DATA</th>
+            <td>{{ detalhe.8 }}</td>
+        </tr>
+        <tr>
+            <th>ESTADO</th>
+            <td>{{ detalhe.9 }}</td>
+        </tr>
+        <tr>
+            <th>MÉTODO DE PAGAMENTO</th>
+            <td>{{ detalhe.10 }}</td>
+        </tr>
+    </table>
+
+    {% if detalhe.9 == "Pendente" or detalhe.9 == "Aguarda Stock" %}
+    <div class="buttons">
+        <form method="POST" action="{% url 'confirmar_envio_encomenda' encomenda_id %}">
+            {% csrf_token %}
+            <label for="novo_estado">Alterar Estado:</label>
+            <select name="novo_estado" required>
+                <option value="Enviado">Enviado</option>
+            </select>
+            <button type="submit">Confirmar</button>
+        </form>
+    </div>
+    {% endif %}
+
+
+    
+    <div class="buttons">
+        <button onclick="window.location.href='{% url 'gestao_encomendas' %}'">Voltar</button>
+    </div>
+
+    {% if detalhe.9 == "Enviado" %}
+    <h3>Fatura Gerada</h3>
+    <table>
+        <tr><th>Fatura ID</th><td>{{ fatura.0 }}</td></tr>
+        <tr><th>Data da Fatura</th><td>{{ fatura.1 }}</td></tr>
+        <tr><th>Valor Total</th><td>{{ fatura.2 }} €</td></tr>
+    </table>
+    {% endif %}
+
+</div>
+{% endblock %}
