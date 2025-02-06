@@ -85,7 +85,15 @@ def admin_dashboard(request):
 #CLIENTE DASHBOARD
 def cliente_dashboard(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, "core/cliente_dashboard.html", {"core_cliente": cliente})
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT nome FROM core_cliente WHERE id = %s", [cliente_id])
+        cliente = cursor.fetchone()
+
+    return render(request, "core/cliente_dashboard.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"nome": cliente[0]} if cliente else None  # Evita erro se cliente não existir
+    })
+
 
 def recuperar_senha(request):
     if request.method == 'POST':
@@ -134,10 +142,6 @@ def criar_conta(request):
         return redirect("login")
 
     return render(request, "core/criar_conta.html", {"origem": origem})
-
-def comprar(request, cliente_id):
-    cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/comprar.html', {'core_cliente': cliente})
 
 def perfil(request, cliente_id):
     # Buscar o cliente pelo ID
@@ -577,22 +581,36 @@ def detalhes_fatura_admin(request, fatura_id):
 #FIM FATURAS
 
 #MOSTRAR PRODUTOS PARA O CLIENTE
+'''def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    return render(request, 'core/comprar.html', {'core_cliente': cliente})'''
 
-def comprar(request, cliente_id):
+'''def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
     with connection.cursor() as cursor:
         cursor.execute("SELECT * FROM f_listar_produtos()")
         produtos = cursor.fetchall()
     
     return render(request, "core/comprar.html", {
         "produtos": produtos,
-        "cliente_id": cliente_id  # Certifique-se de que este valor está no contexto!
+        "cliente_id": cliente_id,  # Certifique-se de que este valor está no contexto!
+        'core_cliente': cliente
+    })'''
+def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)  # Obtém o cliente corretamente
+    
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_produtos()")
+        produtos = cursor.fetchall()
+    
+    return render(request, "core/comprar.html", {
+        "produtos": produtos,
+        "cliente_id": cliente_id,  # Certifica-se de passar o cliente_id corretamente
+        "cliente": {"nome": cliente.nome}  # Passa também o nome do cliente
     })
 
-
-
-
-
 def cliente_encomendar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
     with connection.cursor() as cursor:
         # Buscar detalhes do produto selecionado
         produto_id = request.GET.get("produto_id") 
@@ -633,7 +651,4 @@ def cliente_encomendar(request, cliente_id):
         messages.success(request, "Compra realizada com sucesso!")
         return redirect("cliente_dashboard", cliente_id=cliente_id)
     print("CLIENTE ID:", cliente_id)
-    return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id})
-
-
-
+    return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
