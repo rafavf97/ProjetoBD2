@@ -86,7 +86,14 @@
 
                 // Criar o gráfico com Chart.js
                 const ctx = document.getElementById("grafico-vendas").getContext("2d");
-                new Chart(ctx, {
+
+                // Se o gráfico já existir, devemos destruir e recriar para garantir que seja atualizado
+                if (window.myChart) {
+                    window.myChart.destroy();  // Destrói o gráfico existente
+                     }                
+
+
+                window.myChart = new Chart(ctx, {
                     type: "line", // Tipo de gráfico (linha)
                     data: {
                         labels: datas, // Labels (datas)
@@ -123,12 +130,13 @@
 
         // Chama a função ao carregar a página
         document.addEventListener("DOMContentLoaded", obterVendasGrafico);
+
     </script>
 
     <div class="container">
         <div class="header">
             <h1>📊 Gráfico de Vendas dos Últimos 10 Dias</h1>
-            <button onclick="obterVendasGrafico()">Atualizar Gráfico</button>
+            <button id="atualizar-grafico">Atualizar Gráfico</button>
         </div>
         <canvas id="grafico-vendas"></canvas>
     </div>
@@ -136,8 +144,12 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const btnAtualizarGrafico = document.getElementById("atualizar-grafico");
+    
             if (btnAtualizarGrafico) {
+                console.log("Botão encontrado. Adicionando evento...");
                 btnAtualizarGrafico.addEventListener("click", obterVendasGrafico);
+            } else {
+                console.error("Botão de atualização não encontrado!");
             }
         });
     </script>

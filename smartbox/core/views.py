@@ -580,7 +580,7 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from datetime import datetime, timedelta
 from django.conf import settings
-
+from pymongo import MongoClient
 
 
 def pagina_grafico(request):
@@ -588,31 +588,28 @@ def pagina_grafico(request):
     return render(request, 'core/pagina_grafico.html')
     
     
-"""
 def obter_vendas_10_dias(request):
-    colecao = settings.mongo_db["vendas_por_dia"]
-    
-    # Calcular as datas para os últimos 10 dias
-    hoje = datetime.now()
-    dias_anteriores = [hoje - timedelta(days=i) for i in range(10)]
-    datas = [data.strftime("%Y-%m-%d") for data in dias_anteriores]
+    # Conectar ao MongoDB
+    client = MongoClient('mongodb://localhost:27017/')  # Ajuste se necessário
+    db = client['SMARTBOX']
+    collection = db['vendas_por_dia']
 
-    # Buscar as vendas para esses dias
-    vendas = colecao.find({"data": {"$in": datas}})
-    vendas_por_dia = {data: 0 for data in datas}
+    # Definir a data de hoje e calcular a data de 10 dias atrás
+    hoje = datetime.now().strftime("%Y-%m-%d")
+    data_limite = (datetime.now() - timedelta(days=10)).strftime("%Y-%m-%d")
 
-    for venda in vendas:
-        vendas_por_dia[venda["data"]] = venda["total_vendas"]
-    
-    # Organizar os dados para envio ao frontend
-    resultado = [{"data": data, "vendas": vendas_por_dia[data]} for data in datas]
+    # Buscar os últimos 10 dias no MongoDB, ordenados por data
+    vendas = collection.find(
+        {"data": {"$gte": data_limite, "$lte": hoje}}, 
+        {"_id": 0, "data": 1, "total_vendas": 1}
+    ).sort("data", 1)
 
-    # Retornar os dados em formato de lista
-    return resultado
+    # Converter os resultados para uma lista
+    vendas_lista = [{"data": v["data"], "vendas": v["total_vendas"]} for v in vendas]
+
+    return JsonResponse(vendas_lista, safe=False)
+
 """
-
-
-
 def obter_vendas_10_dias(request):
     # Exemplo de dados, substitua com dados reais do banco
     vendas = [
@@ -628,6 +625,8 @@ def obter_vendas_10_dias(request):
         {"data": "2025-02-10", "vendas": 205},
     ]
     return JsonResponse(vendas, safe=False)
+
+"""
 
 #_________________________________________________________________________
 #_________________________________________________________________________
