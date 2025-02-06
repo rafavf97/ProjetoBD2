@@ -583,6 +583,7 @@ from django.conf import settings
 from pymongo import MongoClient
 
 
+
 def pagina_grafico(request):
     # Lógica da view, como processar dados e renderizar um template
     return render(request, 'core/pagina_grafico.html')
@@ -609,24 +610,11 @@ def obter_vendas_10_dias(request):
 
     return JsonResponse(vendas_lista, safe=False)
 
-"""
-def obter_vendas_10_dias(request):
-    # Exemplo de dados, substitua com dados reais do banco
-    vendas = [
-        {"data": "2025-02-01", "vendas": 100},
-        {"data": "2025-02-02", "vendas": 170},
-        {"data": "2025-02-03", "vendas": 50},
-        {"data": "2025-02-04", "vendas": 380},
-        {"data": "2025-02-05", "vendas": 40},
-        {"data": "2025-02-06", "vendas": 122},
-        {"data": "2025-02-07", "vendas": 200},
-        {"data": "2025-02-08", "vendas": 150},
-        {"data": "2025-02-09", "vendas": 240},
-        {"data": "2025-02-10", "vendas": 205},
-    ]
-    return JsonResponse(vendas, safe=False)
+#____________________________Vendas_______________________________________
 
-"""
+
+
+
 
 #_________________________________________________________________________
 #_________________________________________________________________________
