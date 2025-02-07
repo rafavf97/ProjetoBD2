@@ -631,6 +631,122 @@ def detalhes_fatura_admin(request, fatura_id):
 
 #FIM FATURAS
 
+
+
+
+#_________________________________________________________________________
+#___________________________MONGODB_______________________________________
+
+from django.shortcuts import render
+from django.http import JsonResponse
+from datetime import datetime, timedelta
+from django.conf import settings
+from pymongo import MongoClient
+
+
+
+def pagina_grafico(request):
+    # Lógica da view, como processar dados e renderizar um template
+    dados_atualizados = sincronizar_vendas()
+    return render(request, 'core/pagina_grafico.html',  {'dados_atualizados': dados_atualizados})
+
+    
+    
+def obter_vendas_10_dias(request):
+    # Conectar ao MongoDB
+    client = MongoClient('mongodb://localhost:27017/')  # Ajuste se necessário
+    db = client['SMARTBOX']
+    collection = db['encomendas_por_dia']
+
+    # Definir a data de hoje e calcular a data de 10 dias atrás
+    hoje = datetime.now().strftime("%Y-%m-%d")
+    data_limite = (datetime.now() - timedelta(days=10)).strftime("%Y-%m-%d")
+
+    # Buscar os últimos 10 dias no MongoDB, ordenados por data
+    vendas = collection.find(
+        {"data": {"$gte": data_limite, "$lte": hoje}}, 
+        {"_id": 0, "data": 1, "total_vendas": 1}
+    ).sort("data", 1)
+
+    # Converter os resultados para uma lista
+    vendas_lista = [{"data": v["data"], "vendas": v["total_vendas"]} for v in vendas]
+
+    return JsonResponse(vendas_lista, safe=False)
+
+#____________________________Vendas_______________________________________
+
+from django.conf import settings
+
+def contar_encomendas_por_dia(request):
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT data_encomenda, COUNT(*) AS total_encomendas
+            FROM core_encomenda
+            GROUP BY data_encomenda
+            ORDER BY data_encomenda DESC
+        """)
+        resultados = cursor.fetchall()
+
+    # Converter os dados para o formato do MongoDB
+    dados = [{"data": str(linha[0]), "total_vendas": linha[1]} for linha in resultados]
+
+    # Conectar ao MongoDB
+    mongo_client = settings.MONGO_CLIENT
+    mongo_db = settings.MONGO_DB
+    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome correto da coleção
+
+    # Atualizar os dados no MongoDB
+    for registro in dados:
+        mongo_collection.update_one(
+            {"data": registro["data"]},  # Condição para evitar duplicados
+            {"$set": registro},  
+            upsert=True  # Insere se não existir
+        )
+
+    return JsonResponse(dados, safe=False)
+
+
+MONGO_COLLECTION = settings.MONGO_COLLECTION  
+
+def sincronizar_vendas():
+    """
+    Busca os dados do PostgreSQL e insere/atualiza no MongoDB.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT data_encomenda, COUNT(*) AS total_vendas
+            FROM core_encomenda
+            GROUP BY data_encomenda
+            ORDER BY data_encomenda DESC
+            LIMIT 10
+        """)
+        resultados = cursor.fetchall()
+
+    vendas_mongo = []
+    for data, total in resultados:
+        data_str = data.strftime('%Y-%m-%d')
+
+        # Atualiza ou insere no MongoDB
+        MONGO_COLLECTION.update_one(
+            {"data": data_str},
+            {"$set": {"total_vendas": total}},
+            upsert=True  # Se não existir, cria um novo documento
+        )
+
+        vendas_mongo.append({"data": data_str, "vendas": total})
+
+    return vendas_mongo
+
+def obter_vendas_e_sincronizar(request):
+    """
+    View que sincroniza PostgreSQL → MongoDB e retorna os dados.
+    """
+    dados_atualizados = sincronizar_vendas()
+    return JsonResponse(dados_atualizados, safe=False)
+
+#_________________________________________________________________________
+#_________________________________________________________________________
+
 #MOSTRAR PRODUTOS PARA O CLIENTE
 '''def comprar(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
@@ -703,3 +819,4 @@ def cliente_encomendar(request, cliente_id):
         return redirect("cliente_dashboard", cliente_id=cliente_id)
     print("CLIENTE ID:", cliente_id)
     return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
+

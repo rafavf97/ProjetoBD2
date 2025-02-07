@@ -87,9 +87,16 @@ DATABASES = {
 
 from pymongo import MongoClient
 
-# Configuração MongoDB
+#==========================================#
+# _________Configuração MongoDB____________#
+#==========================================#
+from django.conf import settings
 MONGO_CLIENT = MongoClient('localhost', 27017)
 MONGO_DB = MONGO_CLIENT['SMARTBOX']
+MONGO_COLLECTION = MONGO_DB["encomendas_por_dia"]
+MONGO_COLLECTION = settings.MONGO_COLLECTION 
+
+
 
 
 
