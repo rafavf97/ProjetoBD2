@@ -5,6 +5,10 @@ from django.contrib.auth import views as auth_views
 from core.views import cliente_encomendar, comprar, detalhes_fatura_admin, gestao_faturas_admin, historico_pedidos, detalhes_pedido_admin, gestao_pedidos, confirmar_pedido, pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
 from django.urls import path
 
+from core.views import pagina_grafico, obter_vendas_10_dias  
+from .views import contar_encomendas_por_dia
+
+
 urlpatterns = [
     path('fornecedores/', views.listar_fornecedores, name='listar_fornecedores'),
     path('produtos/', views.listar_produtos, name='listar_produtos'),
@@ -38,4 +42,17 @@ urlpatterns = [
     path("cliente_encomendar/<int:cliente_id>", cliente_encomendar, name="cliente_encomendar"),
     path('cliente_encomendas/<int:cliente_id>/', views.cliente_ver_encomendas, name='cliente_ver_encomendas'),
     path('cliente_encomenda_detalhes/<int:cliente_id>/<int:encomenda_id>/', views.cliente_detalhes_encomenda, name='detalhes_encomenda_cliente'),
-]
+
+    
+    
+    #_________________________________________________________________________
+    #___________________________MONGODB_______________________________________
+    
+    path('pagina-grafico/', views.pagina_grafico, name='pagina_grafico'),
+    path('obter-vendas-10-dias/', views.obter_vendas_10_dias, name='obter_vendas_10_dias'),
+    
+    path('encomendas_por_dia/', contar_encomendas_por_dia, name='encomendas_por_dia'),
+    
+    
+    #_________________________________________________________________________
+    #_________________________________________________________________________
