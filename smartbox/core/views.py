@@ -533,14 +533,11 @@ def confirmar_pedido(request):
             if not admin:
                 return JsonResponse({"success": False, "error": "Nenhum administrador encontrado!"}, status=400)
 
-            # Obtém a data atual corretamente em Python
-            data_fatura = datetime.date.today()
-
             # Inserindo o pedido na tabela core_pedido via PROCEDIMENTO
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "CALL p_criar_pedido(%s, %s, %s, 'Enviado', %s, %s)",
-                    [fornecedor.id, admin.id, metodo_pagamento, data_fatura, valor_total]
+                    "CALL p_criar_pedido(%s, %s, %s, 'Enviado', CURRENT_DATE, %s)",
+                    [fornecedor.id, admin.id, metodo_pagamento, valor_total]
                 )
                 
                 # Recupera o ID do último pedido inserido
@@ -560,8 +557,8 @@ def confirmar_pedido(request):
 
             # 🔹 Inserindo a fatura do pedido via PROCEDIMENTO 🔹
             with connection.cursor() as cursor:
-                cursor.execute("CALL p_criar_fatura(%s, %s, %s, %s)",
-                    [data_fatura, valor_total, pedido_id, None])  # Passando NULL para encomenda_id
+                cursor.execute("CALL p_criar_fatura(CURRENT_DATE, %s, %s, %s)",
+                    [valor_total, pedido_id, None])
 
             return JsonResponse({"success": True})  # Responde com sucesso
 
