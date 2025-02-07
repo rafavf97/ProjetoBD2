@@ -1065,7 +1065,6 @@ def detalhes_encomenda_admin(request, encomenda_id):
             # Criar a fatura para essa encomenda
             cursor.execute("CALL p_criar_fatura(CURRENT_DATE, %s, NULL, %s)", [detalhes_dict["valor_total"], encomenda_id])
 
-            print(f"Estado: {detalhes['estado']}, Fatura ID: {detalhes['fatura_id']}")
 
         messages.success(request, "Encomenda marcada como Enviada e fatura gerada com sucesso!")
         return redirect("gestao_encomendas")
