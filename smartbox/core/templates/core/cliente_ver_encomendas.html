@@ -1,0 +1,132 @@
+{% extends 'core/cliente_base.html' %}
+
+{% block title %}Histórico de Encomendas - SmartBox{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        overflow: hidden;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 28px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .back-button {
+        background-color: #333;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .back-button:hover {
+        background-color: #555;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: left;
+        word-wrap: break-word;
+        overflow: hidden;
+        max-width: 200px;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+
+    .details-button {
+        background-color: #000;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        text-align: center;
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        line-height: 20px;
+    }
+    
+    .details-button:hover {
+        background-color: #555;
+    }    
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>
+            SMARTBOX | HISTÓRICO DE ENCOMENDAS
+            <a href="{% url 'perfil' cliente_id %}" class="back-button">VOLTAR</a>
+        </h1>
+    </div>
+
+    <div class="order-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Método Pagamento</th>
+                    <th>Estado</th>
+                    <th>Data Encomenda</th>
+                    <th>Valor Total</th>
+                    <th>AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for encomenda in encomendas %}
+                <tr>
+                    <td>{{ encomenda.0 }}</td> <!-- ID -->
+                    <td>{{ encomenda.1 }}</td> <!-- Método de Pagamento -->
+                    <td>{{ encomenda.2 }}</td> <!-- Estado -->
+                    <td>{{ encomenda.3 }}</td> <!-- Data Encomenda -->
+                    <td>{{ encomenda.4 }} €</td> <!-- Valor Total -->
+                    <td>
+                        <a href="{% url 'detalhes_encomenda_cliente' cliente_id encomenda.0 %}" class="details-button">+</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

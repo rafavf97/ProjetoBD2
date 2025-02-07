@@ -43,7 +43,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">GUARDAR ALTERAÇÕES</button>
-            <a href="#" class="btn btn-secondary">VER ENCOMENDAS</a>
+            <a href="{% url 'cliente_ver_encomendas' cliente_id %}" class="btn btn-secondary">VER ENCOMENDAS</a>
             <a href="{{ request.META.HTTP_REFERER }}" class="btn btn-default">VOLTAR</a>
         </div>
     </form>

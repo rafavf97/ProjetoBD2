@@ -36,4 +36,6 @@ urlpatterns = [
     path('gestao_faturas_admin/', views.gestao_faturas_admin, name='gestao_faturas_admin'),
     path('detalhes_fatura_admin/<int:fatura_id>/', views.detalhes_fatura_admin, name='detalhes_fatura_admin'),
     path("cliente_encomendar/<int:cliente_id>", cliente_encomendar, name="cliente_encomendar"),
+    path('cliente_encomendas/<int:cliente_id>/', views.cliente_ver_encomendas, name='cliente_ver_encomendas'),
+    path('cliente_encomenda_detalhes/<int:cliente_id>/<int:encomenda_id>/', views.cliente_detalhes_encomenda, name='detalhes_encomenda_cliente'),
 ]

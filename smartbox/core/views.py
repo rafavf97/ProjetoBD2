@@ -228,6 +228,55 @@ def editar_cliente(request, cliente_id):
 def faturas(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
     return render(request, 'core/faturas.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})
+
+def cliente_ver_encomendas(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    with connection.cursor() as cursor:
+        # Chamando a função PostgreSQL para listar encomendas do cliente
+        cursor.execute("SELECT * FROM f_listar_encomendas_cliente(%s)", [cliente_id])
+        encomendas = cursor.fetchall()
+
+    return render(request, "core/cliente_ver_encomendas.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"id": cliente.id, "nome": cliente.nome},
+        "encomendas": encomendas
+    })
+
+
+def cliente_detalhes_encomenda(request, cliente_id, encomenda_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_detalhes_encomenda(%s)", [encomenda_id])
+        detalhes = cursor.fetchone()
+
+    if detalhes:
+        detalhes_dict = {
+            "encomenda_id": detalhes[0],  # ID da encomenda
+            "cliente_nome": detalhes[1],  # Nome do Cliente
+            "cliente_email": detalhes[2],  # Email do Cliente
+            "cliente_telefone": detalhes[3],  # Telefone do Cliente
+            "produto_nome": detalhes[4],  # Nome do Produto
+            "preco_unidade": detalhes[5],  # Preço Unitário
+            "quantidade": detalhes[6],  # Quantidade
+            "valor_total": detalhes[7],  # Valor Total
+            "data_encomenda": detalhes[8],  # Data da Encomenda
+            "estado": detalhes[9],  # Estado
+            "metodo_pagamento": detalhes[10],  # Método de Pagamento
+        }
+    else:
+        detalhes_dict = None
+
+    return render(request, "core/cliente_detalhes_encomenda.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"id": cliente.id, "nome": cliente.nome},
+        "encomenda_id": encomenda_id,
+        "detalhes": detalhes_dict
+    })
+
+
+
 #FIM CLIENTE DASHBOARD
 
 #PRODUTOS
