@@ -869,3 +869,102 @@ def cliente_encomendar(request, cliente_id):
     print("CLIENTE ID:", cliente_id)
     return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
 
+
+def gestao_encomendas(request):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_todas_encomendas()")
+        encomendas = cursor.fetchall()
+
+    return render(request, "core/gestao_encomendas.html", {
+        "encomendas": encomendas
+    })
+
+def detalhes_encomenda_admin(request, encomenda_id):
+    with connection.cursor() as cursor:
+        # Buscar detalhes da encomenda
+        cursor.execute("SELECT * FROM f_detalhes_encomenda(%s)", [encomenda_id])
+        detalhes = cursor.fetchone()
+
+    # Buscar a fatura associada
+        cursor.execute("SELECT id FROM core_fatura WHERE encomenda_id = %s", [encomenda_id])
+        fatura = cursor.fetchone()
+
+        fatura_id = fatura[0] if fatura else None
+    
+    if detalhes:
+        detalhes_dict = {
+            "encomenda_id": detalhes[0],
+            "cliente_nome": detalhes[1],
+            "cliente_email": detalhes[2],
+            "cliente_telefone": detalhes[3],
+            "produto_nome": detalhes[4],
+            "preco_unidade": detalhes[5],
+            "quantidade": detalhes[6],
+            "valor_total": detalhes[7],
+            "data_encomenda": detalhes[8],
+            "estado": detalhes[9],
+            "metodo_pagamento": detalhes[10],
+            "fatura_id": fatura_id
+        }
+    else:
+        detalhes_dict = None
+
+    if request.method == "POST" and detalhes_dict["estado"] == "Pendente":
+        with connection.cursor() as cursor:
+            # Atualizar o estado da encomenda para 'Enviado'
+            cursor.execute("UPDATE core_encomenda SET estado = 'Enviado' WHERE id = %s", [encomenda_id])
+
+            # Criar a fatura para essa encomenda
+            cursor.execute("CALL p_criar_fatura(CURRENT_DATE, %s, NULL, %s)", [detalhes_dict["valor_total"], encomenda_id])
+
+            print(f"Estado: {detalhes['estado']}, Fatura ID: {detalhes['fatura_id']}")
+
+        messages.success(request, "Encomenda marcada como Enviada e fatura gerada com sucesso!")
+        return redirect("gestao_encomendas")
+
+    return render(request, "core/detalhes_encomenda_admin.html", {
+        "detalhes": detalhes_dict
+    })
+
+def detalhes_fatura_cliente_admin(request, fatura_id):
+    with connection.cursor() as cursor:
+        # Buscar detalhes da fatura associada à encomenda
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(%s)", [fatura_id])
+        fatura = cursor.fetchone()
+
+    print(f"FATURA ID: {fatura_id}")
+    print(f"FATURA DETALHES: {fatura}") 
+
+
+    if fatura is None:
+        messages.error(request, "Fatura não encontrada.")
+        return redirect("gestao_encomendas")  # Redireciona para a página de encomendas
+
+    fatura_dict = {
+        "fatura_id": fatura[0],
+        "cliente_nome": fatura[1],
+        "cliente_email": fatura[2],
+        "cliente_telefone": fatura[3],
+        "cliente_nif": fatura[4],
+        "cliente_endereco": fatura[5],
+        "administrador_nome": fatura[6],
+        "administrador_nif_empresa": fatura[7],
+        "administrador_endereco_empresa": fatura[8],
+        "administrador_telefone": fatura[9],
+        "administrador_email": fatura[10],
+        "produto_nome": fatura[11],
+        "produto_preco_unitario": fatura[12],
+        "produto_quantidade": fatura[13],
+        "encomenda_valor_total": fatura[14],
+        "encomenda_data": fatura[15],
+        "encomenda_estado": fatura[16],
+        "encomenda_metodo_pagamento": fatura[17],
+        
+    }
+
+    return render(request, "core/detalhes_fatura_cliente_admin.html", {
+        "fatura": fatura_dict
+    })
+
+
+
