@@ -225,9 +225,161 @@ def editar_cliente(request, cliente_id):
         return redirect('perfil', cliente_id=cliente.id)  # Redireciona para a página de perfil
 
 
-def faturas(request, cliente_id):
+'''def faturas_cliente(request):
+    """Lista todas as faturas do cliente autenticado"""
+    cliente_id = get_object_or_404(Cliente, id=cliente_id)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_cliente(%s)", [cliente_id])
+        faturas = cursor.fetchall()
+
+    faturas_list = [
+        {
+            "fatura_id": f[0],
+            "data_fatura": f[1],
+            "valor_total": f[2],
+            "pedido_id": f[3] if f[3] else "-"  # Se for None, exibe "-"
+        }
+        for f in faturas
+    ]
+
+    return render(request, "core/faturas_cliente.html", {"faturas": faturas_list})'''
+
+'''def faturas_cliente(request, cliente_id):
+    """Lista todas as faturas do cliente autenticado"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_cliente(%s)", [cliente_id])
+        faturas = cursor.fetchall()
+
+    faturas_list = [
+        {
+            "fatura_id": f[0],
+            "data_fatura": f[1],
+            "valor_total": f[2],
+            "pedido_id": f[3] if f[3] else "-"  # Se for None, exibe "-"
+        }
+        for f in faturas
+    ]
+
+    return render(request, "core/faturas_cliente.html", {"faturas": faturas_list, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
+'''
+
+def faturas_cliente(request, cliente_id):
+    """Lista todas as faturas do cliente autenticado"""
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/faturas.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_cliente(%s)", [cliente_id])
+        faturas = cursor.fetchall()
+
+    faturas_list = [
+        {
+            "fatura_id": f[0],
+            "data_fatura": f[1],
+            "valor_total": f[2],
+            "pedido_id": f[3] if f[3] else "-"  # Se for None, exibe "-"
+        }
+        for f in faturas
+    ]
+
+    # Garantir que os dados do cliente estão no contexto do template
+    return render(request, "core/faturas_cliente.html", {
+        "faturas": faturas_list,
+        "core_cliente": {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id,
+        "cliente": {"nome": cliente.nome}
+    })
+
+
+
+'''def fatura_detalhada_cliente(request, fatura_id):
+    """Exibe os detalhes de uma fatura específica"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(%s)", [fatura_id])
+        fatura = cursor.fetchone()
+
+    if not fatura:
+        return redirect("faturas_cliente")  # Redireciona se não encontrar a fatura
+
+    fatura_dict = {
+        "fatura_id": fatura[0],
+        "cliente_nome": fatura[1],
+        "cliente_email": fatura[2],
+        "cliente_telefone": fatura[3],
+        "cliente_nif": fatura[4],
+        "cliente_endereco": fatura[5],
+        "administrador_nome": "SMARTBOX",
+        "administrador_nif_empresa": fatura[7],
+        "administrador_endereco_empresa": fatura[8],
+        "administrador_telefone": fatura[9],
+        "administrador_email": fatura[10],
+        "produto_nome": fatura[11],
+        "produto_preco_unitario": fatura[12],
+        "produto_quantidade": fatura[13],
+        "encomenda_valor_total": fatura[14],
+        "encomenda_data": fatura[15],
+        "encomenda_estado": fatura[16],
+        "encomenda_metodo_pagamento": fatura[17],
+    }
+
+    return render(request, "core/fatura_detalhada_cliente.html", {"fatura": fatura_dict})'''
+
+def fatura_detalhada_cliente(request, fatura_id):
+    """Exibe os detalhes de uma fatura específica do cliente"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(%s)", [fatura_id])
+        fatura = cursor.fetchone()
+
+    if not fatura:
+        messages.error(request, "Fatura não encontrada.")
+        return redirect("faturas_cliente")
+
+    cliente = get_object_or_404(Cliente, email=fatura[2])  # Buscando cliente pelo email presente na fatura
+
+    fatura_dict = {
+        "fatura_id": fatura[0],
+        "cliente_nome": fatura[1],
+        "cliente_email": fatura[2],
+        "cliente_telefone": fatura[3],
+        "cliente_nif": fatura[4],
+        "cliente_endereco": fatura[5],
+        "administrador_nome": "SMARTBOX",
+        "administrador_nif_empresa": fatura[7],
+        "administrador_endereco_empresa": fatura[8],
+        "administrador_telefone": fatura[9],
+        "administrador_email": fatura[10],
+        "produto_nome": fatura[11],
+        "produto_preco_unitario": fatura[12],
+        "produto_quantidade": fatura[13],
+        "encomenda_valor_total": fatura[14],
+        "encomenda_data": fatura[15],
+        "encomenda_estado": fatura[16],
+        "encomenda_metodo_pagamento": fatura[17],
+    }
+
+    # Garantir que os dados do cliente estão no contexto do template
+    return render(request, "core/fatura_detalhada_cliente.html", {
+        "fatura": fatura_dict,
+        "core_cliente": {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id,
+        "cliente": {"nome": cliente.nome}
+    })
 
 def cliente_ver_encomendas(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
@@ -242,7 +394,6 @@ def cliente_ver_encomendas(request, cliente_id):
         "cliente": {"id": cliente.id, "nome": cliente.nome},
         "encomendas": encomendas
     })
-
 
 def cliente_detalhes_encomenda(request, cliente_id, encomenda_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
