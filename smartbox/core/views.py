@@ -143,7 +143,7 @@ def criar_conta(request):
 
     return render(request, "core/criar_conta.html", {"origem": origem})
 
-def perfil(request, cliente_id):
+'''def perfil(request, cliente_id):
     # Buscar o cliente pelo ID
     cliente = get_object_or_404(Cliente, id=cliente_id)
     
@@ -158,7 +158,58 @@ def perfil(request, cliente_id):
         
         cliente.save()  # Salvar as alterações no banco de dados
 
-    return render(request, 'core/perfil.html', {'core_cliente': cliente})
+    return render(request, 'core/perfil.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})'''
+
+'''def perfil(request, cliente_id):
+    # Buscar o cliente pelo ID
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    
+    if request.method == 'POST':
+        # Atualizar os dados do cliente
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()  # Salvar as alterações no banco de dados
+
+    print("CLIENTE ID:", cliente_id)  # Verifica se o ID está correto no console
+
+    return render(request, 'core/perfil.html', {
+        'cliente_id': cliente_id,  # Garante que cliente_id está disponível
+        'cliente': cliente
+    })'''
+def perfil(request, cliente_id):
+    # Buscar cliente no banco de dados
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    if request.method == 'POST':
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()
+
+    # Garante que os dados do cliente estão no contexto do template
+    return render(request, 'core/perfil.html', {
+        'core_cliente': {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id, "cliente": {"nome": cliente.nome}
+    })
+
+
 
 def editar_cliente(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
@@ -171,12 +222,12 @@ def editar_cliente(request, cliente_id):
         cliente.password = request.POST['password']
         cliente.endereco = request.POST['endereco']
         cliente.save()
-        return redirect('cliente_dashboard', cliente_id=cliente.id)  # Redireciona para a página de perfil
+        return redirect('perfil', cliente_id=cliente.id)  # Redireciona para a página de perfil
 
 
 def faturas(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/faturas.html', {'core_cliente': cliente})
+    return render(request, 'core/faturas.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})
 #FIM CLIENTE DASHBOARD
 
 #PRODUTOS
