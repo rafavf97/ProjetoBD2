@@ -4,13 +4,13 @@ RETURNS TABLE (
     fatura_id BIGINT,
     cliente_nome VARCHAR(100),
     cliente_email VARCHAR(100),
-    cliente_telefone VARCHAR(20),
-    cliente_nif VARCHAR(20),
+    cliente_telefone INT,
+    cliente_nif INT,
     cliente_endereco VARCHAR(200),
     admin_empresa_nome VARCHAR(100),
-    admin_nif_empresa VARCHAR(20),
+    admin_nif_empresa INT,
     admin_endereco_empresa VARCHAR(200),
-    admin_telefone VARCHAR(20),
+    admin_telefone INT,
     admin_email VARCHAR(100),
     produto_nome VARCHAR(100),
     produto_preco_unitario DECIMAL(10,2),
@@ -31,7 +31,7 @@ BEGIN
         c.telefone AS cliente_telefone,
         c.nif AS cliente_nif,
         c.endereco AS cliente_endereco,
-        'SMARTBOX' AS admin_empresa_nome,
+        'SMARTBOX'::VARCHAR(100) AS admin_empresa_nome,
         a.nif_empresa AS admin_nif_empresa,
         a.endereco_empresa AS admin_endereco_empresa,
         a.telefone AS admin_telefone,
@@ -54,4 +54,5 @@ END;
 $$;
 
 -- TESTE
-SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(1);
+SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(19);
+select * from core_fatura

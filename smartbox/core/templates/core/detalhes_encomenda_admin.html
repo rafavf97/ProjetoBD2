@@ -1,0 +1,127 @@
+{% extends 'core/base.html' %} 
+
+{% block title %}Detalhes da Encomenda{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        background-color: #6ecff6;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px auto;
+        width: 50%;
+        max-width: 600px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: white;
+        border-radius: 10px;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #4fb8d6;
+        font-weight: bold;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .buttons button {
+        background-color: #4a4a4a;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 150px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+
+    .buttons button:hover {
+        background-color: #333;
+    }
+</style>
+
+<div class="container">
+    <h2>SMARTBOX | DETALHES DA ENCOMENDA</h2>
+    <h3>#{{ detalhes.encomenda_id }}</h3>
+
+    <table>
+        <tr>
+            <th>Cliente</th>
+            <td>{{ detalhes.cliente_nome }}</td>
+        </tr>
+        <tr>
+            <th>Email</th>
+            <td>{{ detalhes.cliente_email }}</td>
+        </tr>
+        <tr>
+            <th>Telefone</th>
+            <td>{{ detalhes.cliente_telefone }}</td>
+        </tr>
+        <tr>
+            <th>Produto</th>
+            <td>{{ detalhes.produto_nome }}</td>
+        </tr>
+        <tr>
+            <th>Preço Unitário</th>
+            <td>{{ detalhes.preco_unidade }} €</td>
+        </tr>
+        <tr>
+            <th>Quantidade</th>
+            <td>{{ detalhes.quantidade }}</td>
+        </tr>
+        <tr>
+            <th>Valor Total</th>
+            <td>{{ detalhes.valor_total }} €</td>
+        </tr>
+        <tr>
+            <th>Data da Encomenda</th>
+            <td>{{ detalhes.data_encomenda }}</td>
+        </tr>
+        <tr>
+            <th>Estado</th>
+            <td>{{ detalhes.estado }}</td>
+        </tr>
+        <tr>
+            <th>Método de Pagamento</th>
+            <td>{{ detalhes.metodo_pagamento }}</td>
+        </tr>
+    </table>
+
+    <div class="buttons">
+        {% if detalhes.estado == "Pendente" %}
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit" name="confirmar_encomenda">Marcar como Enviado</button>
+            </form>
+        {% endif %}
+        <button onclick="window.location.href='{% url 'gestao_encomendas' %}'">Voltar</button>
+    </div>
+    
+    {% if detalhes.estado == "Enviado" and detalhes.fatura_id %}
+    <div class="buttons">
+        <button onclick="window.location.href='{% url 'detalhes_fatura_cliente_admin' detalhes.fatura_id %}'">
+            Ver Fatura
+        </button>
+    </div>
+{% endif %}
+</div>
+{% endblock %}
