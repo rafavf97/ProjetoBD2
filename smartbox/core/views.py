@@ -17,6 +17,7 @@ from django.shortcuts import render, get_object_or_404
 from core.models import Cliente
 from datetime import date
 import datetime
+from django.contrib import messages
 
 # Create your views here.
 
@@ -84,7 +85,15 @@ def admin_dashboard(request):
 #CLIENTE DASHBOARD
 def cliente_dashboard(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, "core/cliente_dashboard.html", {"core_cliente": cliente})
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT nome FROM core_cliente WHERE id = %s", [cliente_id])
+        cliente = cursor.fetchone()
+
+    return render(request, "core/cliente_dashboard.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"nome": cliente[0]} if cliente else None  # Evita erro se cliente não existir
+    })
+
 
 def recuperar_senha(request):
     if request.method == 'POST':
@@ -134,11 +143,7 @@ def criar_conta(request):
 
     return render(request, "core/criar_conta.html", {"origem": origem})
 
-def comprar(request, cliente_id):
-    cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/comprar.html', {'core_cliente': cliente})
-
-def perfil(request, cliente_id):
+'''def perfil(request, cliente_id):
     # Buscar o cliente pelo ID
     cliente = get_object_or_404(Cliente, id=cliente_id)
     
@@ -153,7 +158,58 @@ def perfil(request, cliente_id):
         
         cliente.save()  # Salvar as alterações no banco de dados
 
-    return render(request, 'core/perfil.html', {'core_cliente': cliente})
+    return render(request, 'core/perfil.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})'''
+
+'''def perfil(request, cliente_id):
+    # Buscar o cliente pelo ID
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    
+    if request.method == 'POST':
+        # Atualizar os dados do cliente
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()  # Salvar as alterações no banco de dados
+
+    print("CLIENTE ID:", cliente_id)  # Verifica se o ID está correto no console
+
+    return render(request, 'core/perfil.html', {
+        'cliente_id': cliente_id,  # Garante que cliente_id está disponível
+        'cliente': cliente
+    })'''
+def perfil(request, cliente_id):
+    # Buscar cliente no banco de dados
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    if request.method == 'POST':
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()
+
+    # Garante que os dados do cliente estão no contexto do template
+    return render(request, 'core/perfil.html', {
+        'core_cliente': {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id, "cliente": {"nome": cliente.nome}
+    })
+
+
 
 def editar_cliente(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
@@ -166,12 +222,12 @@ def editar_cliente(request, cliente_id):
         cliente.password = request.POST['password']
         cliente.endereco = request.POST['endereco']
         cliente.save()
-        return redirect('cliente_dashboard', cliente_id=cliente.id)  # Redireciona para a página de perfil
+        return redirect('perfil', cliente_id=cliente.id)  # Redireciona para a página de perfil
 
 
 def faturas(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/faturas.html', {'core_cliente': cliente})
+    return render(request, 'core/faturas.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})
 #FIM CLIENTE DASHBOARD
 
 #PRODUTOS
@@ -207,18 +263,22 @@ def criar_produto(request):
     if request.method == 'POST':
         nome = request.POST.get('nome')
         descricao = request.POST.get('descricao')
-        quantidade_disponivel = request.POST.get('quantidade_disponivel')
-        quantidade_reservada = request.POST.get('quantidade_reservada')
         preco_compra = request.POST.get('preco_compra')
         preco_venda = request.POST.get('preco_venda')
 
+        # Define sempre como zero
+        quantidade_disponivel = 0
+        quantidade_reservada = 0
+
         with connection.cursor() as cursor:
-            cursor.execute("CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda])
+            cursor.execute(
+                "CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", 
+                [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda]
+            )
 
         # Obtém a URL da página anterior
-        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  # Caso não exista referência, vai para /gerir_produtos/
+        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  
 
-        # Redireciona para a URL anterior
         return HttpResponseRedirect(redirect_url)
 
     return render(request, 'core/criar_produto.html')
@@ -573,6 +633,7 @@ def detalhes_fatura_admin(request, fatura_id):
 
 
 
+
 #_________________________________________________________________________
 #___________________________MONGODB_______________________________________
 
@@ -685,3 +746,77 @@ def obter_vendas_e_sincronizar(request):
 
 #_________________________________________________________________________
 #_________________________________________________________________________
+
+#MOSTRAR PRODUTOS PARA O CLIENTE
+'''def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    return render(request, 'core/comprar.html', {'core_cliente': cliente})'''
+
+'''def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_produtos()")
+        produtos = cursor.fetchall()
+    
+    return render(request, "core/comprar.html", {
+        "produtos": produtos,
+        "cliente_id": cliente_id,  # Certifique-se de que este valor está no contexto!
+        'core_cliente': cliente
+    })'''
+def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)  # Obtém o cliente corretamente
+    
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_produtos()")
+        produtos = cursor.fetchall()
+    
+    return render(request, "core/comprar.html", {
+        "produtos": produtos,
+        "cliente_id": cliente_id,  # Certifica-se de passar o cliente_id corretamente
+        "cliente": {"nome": cliente.nome}  # Passa também o nome do cliente
+    })
+
+def cliente_encomendar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    with connection.cursor() as cursor:
+        # Buscar detalhes do produto selecionado
+        produto_id = request.GET.get("produto_id") 
+        cursor.execute("SELECT * FROM f_listar_produtos() WHERE id_p = %s", [produto_id])
+        produto = cursor.fetchone()
+
+    if request.method == "POST":
+        quantidade = int(request.POST.get("quantidade"))
+        metodo_pagamento = request.POST.get("metodo_pagamento")
+
+        if quantidade > produto[3]:  # Verifica se há estoque suficiente
+            messages.error(request, "Quantidade insuficiente em estoque!")
+            return redirect("cliente_encomendar", cliente_id=cliente_id, produto_id=produto_id)
+
+        with connection.cursor() as cursor:
+            # Criar a encomenda
+            cursor.execute(
+                "CALL p_criar_encomenda(%s, %s, %s, %s, %s, %s)",
+                [cliente_id, 1, metodo_pagamento, "Pendente", date.today(), quantidade * produto[6]]
+            )
+
+            # Recuperar o ID da última encomenda criada
+            cursor.execute("SELECT id FROM core_encomenda ORDER BY id DESC LIMIT 1")
+            encomenda_id = cursor.fetchone()[0]
+
+            # Criar detalhes da encomenda
+            cursor.execute(
+                "CALL p_criar_detalhes_encomenda(%s, %s, %s, %s)",
+                [encomenda_id, produto_id, quantidade, produto[6]]
+            )
+
+            # Atualizar o estoque do produto
+            cursor.execute(
+                "UPDATE core_produto SET quantidade_disponivel = quantidade_disponivel - %s WHERE id = %s",
+                [quantidade, produto_id]
+            )
+
+        messages.success(request, "Compra realizada com sucesso!")
+        return redirect("cliente_dashboard", cliente_id=cliente_id)
+    print("CLIENTE ID:", cliente_id)
+    return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
+

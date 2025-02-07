@@ -8,7 +8,6 @@
 
 <div class="container">
     <h2>Detalhes do Utilizador (ID: {{ core_cliente.id }})</h2>
-
     <form method="POST" action="{% url 'editar_cliente' core_cliente.id %}">
         {% csrf_token %}
         

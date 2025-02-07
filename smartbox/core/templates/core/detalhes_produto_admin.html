@@ -43,22 +43,22 @@
 
     .buttons {
         display: flex;
-        justify-content: center; /* Centraliza os botões */
-        gap: 15px; /* Espaço entre os botões */
+        justify-content: center;
+        gap: 15px;
         margin-top: 20px;
     }
 
     .buttons button {
-        width: 220px; /* Tamanho uniforme */
-        padding: 12px 0;
         background-color: #4a4a4a;
         color: white;
+        padding: 12px 20px;
         border-radius: 8px;
+        width: 220px;
+        text-align: center;
         font-size: 16px;
         font-weight: bold;
         border: none;
         cursor: pointer;
-        text-align: center;
     }
 
     .buttons button:hover {
@@ -94,24 +94,10 @@
 
         <div class="buttons">
             <button type="submit">GUARDAR ALTERAÇÕES</button>
-
-            <button type="button" onclick="confirmarApagarProduto('{% url 'apagar_produto' produto.id %}')">
-                APAGAR PRODUTO
-            </button>
-
-            <button type="button" onclick="window.location.href='{% url 'gerir_produtos' %}'">
-                VOLTAR
-            </button>
+            <button type="button" onclick="window.location.href='{% url 'apagar_produto' produto.id %}'; return confirm('Tem certeza que deseja apagar este produto?');">APAGAR PRODUTO</button>
+            <button type="button" onclick="window.location.href='{% url 'gerir_produtos' %}';">VOLTAR</button>
         </div>
     </form>
 </div>
-
-<script>
-    function confirmarApagarProduto(url) {
-        if (confirm('Tem certeza que deseja apagar este produto?')) {
-            window.location.href = url;
-        }
-    }
-</script>
 
 {% endblock %}
