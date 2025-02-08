@@ -1,4 +1,10 @@
-===================INSTRUÇÕES DE INSTALAÇÃO PARA A ENTREGA=============================
+Neste projeto encontão todos os ficheiros necessários.
+Tem os Protótipos na pasta correspondente.
+Scripts de criação e inserção na pasta "Scripts Criação"
+As funções criadas assim como os procedimentos (nas pastas correspondentes)
+
+
+
 
 ________________________MongoDB___________________________
 
@@ -44,9 +50,38 @@ MONGO_COLLECTION = settings.MONGO_COLLECTION
     - obter_vendas_10_dias;
     - contar_encomendas_por_dia.
 
+  Posteriormente terão de em LocalHost criar uma Base de Dados com o nome SMARTBOX. A criação da coleção será automática a partir do momento em que um cliente fizer uma compra.
 
-#______________________________________Fim parte do MongoDb______________________________________________
-#________________________________________________________________________________________________________
+
+___________________Fim Parte do MongoDB___________________
+
+_____________________PostgreSQL___________________________
+
+Para a Base de Dados em SQL será necessário de correr 2 scripts (um de cada vez):
+
+  1º - Script_Criação.sql
+  2º - Script_Inserção.sql
+
+__________________Fim Parte de PostgreSQL_________________
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
