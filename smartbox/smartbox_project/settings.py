@@ -85,20 +85,39 @@ DATABASES = {
     }
 }
 
-from pymongo import MongoClient
 
 #==========================================#
 # _________Configuração MongoDB____________#
 #==========================================#
 from django.conf import settings
-MONGO_CLIENT = MongoClient('localhost', 27017)
+from pymongo import MongoClient
+
+#________________________________________________________________________________________________________
+#________________________Conectar ao MongoDB localhost___________________________________________________
+
+'''MONGO_CLIENT = MongoClient('localhost', 27017)
 MONGO_DB = MONGO_CLIENT['SMARTBOX']
 MONGO_COLLECTION = MONGO_DB["encomendas_por_dia"]
-MONGO_COLLECTION = settings.MONGO_COLLECTION 
+MONGO_COLLECTION = settings.MONGO_COLLECTION '''
 
+#________________________________________________________________________________________________________
+#________________________Conectar ao MongoDB Cluster (base de dados online)______________________________
 
+MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
 
+# Conectar ao MongoDB Atlas
+MONGO_CLIENT = MongoClient(MONGO_URI)
 
+# Selecionar o banco de dados correto
+MONGO_DB = MONGO_CLIENT['smartbox']  # Nome do banco conforme a imagem
+
+# Selecionar a coleção correta
+MONGO_COLLECTION = MONGO_DB["encomendas_por_dia"]
+
+MONGO_COLLECTION = settings.MONGO_COLLECTION
+
+#________________________________________________________________________________________________________
+#________________________________________________________________________________________________________
 
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators
