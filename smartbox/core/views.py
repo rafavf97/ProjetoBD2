@@ -339,7 +339,6 @@ def fatura_detalhada_cliente(request, fatura_id):
         fatura = cursor.fetchone()
 
     if not fatura:
-        messages.error(request, "Fatura não encontrada.")
         return redirect("faturas_cliente")
 
     cliente = get_object_or_404(Cliente, email=fatura[2])  # Buscando cliente pelo email presente na fatura
@@ -1010,8 +1009,8 @@ def cliente_encomendar(request, cliente_id):
         metodo_pagamento = request.POST.get("metodo_pagamento")
 
         if quantidade > produto[3]:  # Verifica se há estoque suficiente
-            messages.error(request, "Quantidade insuficiente em estoque!")
-            return redirect("cliente_encomendar", cliente_id=cliente_id, produto_id=produto_id)
+            return redirect("cliente_encomendar", cliente_id=cliente_id)
+
 
         with connection.cursor() as cursor:
             # Criar a encomenda
@@ -1036,7 +1035,7 @@ def cliente_encomendar(request, cliente_id):
                 [quantidade, produto_id]
             )
 
-        messages.success(request, "Compra realizada com sucesso!")
+        
         return redirect("cliente_dashboard", cliente_id=cliente_id)
     print("CLIENTE ID:", cliente_id)
     return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
@@ -1090,7 +1089,7 @@ def detalhes_encomenda_admin(request, encomenda_id):
             cursor.execute("CALL p_criar_fatura(CURRENT_DATE, %s, NULL, %s)", [detalhes_dict["valor_total"], encomenda_id])
 
 
-        messages.success(request, "Encomenda marcada como Enviada e fatura gerada com sucesso!")
+        
         return redirect("gestao_encomendas")
 
     return render(request, "core/detalhes_encomenda_admin.html", {
@@ -1108,7 +1107,6 @@ def detalhes_fatura_cliente_admin(request, fatura_id):
 
 
     if fatura is None:
-        messages.error(request, "Fatura não encontrada.")
         return redirect("gestao_encomendas")  # Redireciona para a página de encomendas
 
     fatura_dict = {

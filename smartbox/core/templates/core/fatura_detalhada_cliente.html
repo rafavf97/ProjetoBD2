@@ -42,6 +42,12 @@
         <tr><th>NIF do Cliente</th> <td>{{ fatura.cliente_nif }}</td></tr>
         <tr><th>Endereço do Cliente</th> <td>{{ fatura.cliente_endereco }}</td></tr>
         
+        <tr><th>Nome da Empresa</th> <td>{{ fatura.administrador_nome }}</td></tr>
+        <tr><th>NIF da Empresa</th> <td>{{ fatura.administrador_nif_empresa }}</td></tr>
+        <tr><th>Endereço da Empresa</th> <td>{{ fatura.administrador_endereco_empresa }}</td></tr>
+        <tr><th>Telefone da Empresa</th> <td>{{ fatura.administrador_telefone }}</td></tr>
+        <tr><th>Email da Empresa</th> <td>{{ fatura.administrador_email }}</td></tr>
+
         <tr><th>Produto Comprado</th> <td>{{ fatura.produto_nome }}</td></tr>
         <tr><th>Preço Unitário</th> <td>{{ fatura.produto_preco_unitario }} €</td></tr>
         <tr><th>Quantidade Comprada</th> <td>{{ fatura.produto_quantidade }}</td></tr>

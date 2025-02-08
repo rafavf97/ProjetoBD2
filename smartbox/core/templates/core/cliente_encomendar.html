@@ -100,7 +100,7 @@
         </tr>
     </table>
 
-    <form method="POST" class="form-container">
+    <form method="POST" id="encomendar-form" class="form-container">
         {% csrf_token %}
         
         <label for="quantidade">Quantidade:</label>
@@ -126,6 +126,22 @@
 </div>
 
 <script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("encomendar-form"); // Certifique-se de que seu formulário tem esse ID
+        const quantidadeInput = document.getElementById("quantidade");
+        const estoqueDisponivel = parseInt("{{ produto.3 }}"); // Obtendo o estoque disponível do template
+
+        form.addEventListener("submit", function (event) {
+            const quantidadeSelecionada = parseInt(quantidadeInput.value);
+
+            if (quantidadeSelecionada > estoqueDisponivel) {
+                event.preventDefault(); // Impede o envio do formulário
+                alert("❌ Quantidade insuficiente! Escolha um valor menor ou igual ao stock disponível.");
+            }
+        });
+    });
+
     function atualizarValorTotal() {
         let quantidade = document.getElementById("quantidade").value;
         let precoUnitario = parseFloat("{{ produto.6 }}");
