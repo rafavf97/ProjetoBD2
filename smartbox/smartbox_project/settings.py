@@ -109,7 +109,7 @@ MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?auth
 MONGO_CLIENT = MongoClient(MONGO_URI)
 
 # Selecionar o banco de dados correto
-MONGO_DB = MONGO_CLIENT['smartbox']  # Nome do banco conforme a imagem
+MONGO_DB = MONGO_CLIENT['smartbox']  
 
 # Selecionar a coleção correta
 MONGO_COLLECTION = MONGO_DB["encomendas_por_dia"]
