@@ -1,3 +1,10 @@
+Tivemos de recomeçar o projeto pois ocorreu um erro, posteriormente à criação da base de dados houve o erro de fazer um Makemigrations o que gerou novas tabelas e tornou o projeto inviável.
+Deixamos aqui o Link para o projeto anterior para informação:
+  - https://github.com/Sh0uz3r/Grupo4.git
+
+Atualmente este é o projeto completo, o anterior é apenas de teor demonstrativo de que realmente o projeto foi recomeçado.
+
+
 Neste projeto encontão todos os ficheiros necessários.
 Tem os Protótipos na pasta correspondente.
 Scripts de criação e inserção na pasta "Scripts Criação"
