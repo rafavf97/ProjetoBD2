@@ -2,11 +2,9 @@ from django.db import models
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.models import UserManager
 from django.utils import timezone
-
-
-# Create your models here.
-
 from django.contrib.auth.hashers import make_password
+
+#===================================Cliente===========================================
 
 class Cliente(models.Model):
     id = models.AutoField(primary_key=True)
@@ -27,6 +25,9 @@ class Cliente(models.Model):
 
     def __str__(self):
         return self.nome
+    
+
+#=============================AdministradorManager====================================
 
 class AdministradorManager(UserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -48,6 +49,9 @@ class AdministradorManager(UserManager):
         if admin and check_password(password, admin.password):
             return admin
         return None
+    
+    
+#=================================Administrador=======================================    
 
 class Administrador(models.Model):
     nome = models.CharField(max_length=100)
@@ -65,6 +69,9 @@ class Administrador(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+#==================================Encomenda==========================================
 
 class Encomenda(models.Model):
     ESTADO_CHOICES = [
@@ -87,6 +94,8 @@ class Encomenda(models.Model):
 
     def __str__(self):
         return f"Encomenda #{self.id}"
+
+#==================================Produto============================================
     
 class Produto(models.Model):
     nome = models.CharField(max_length=100)
@@ -99,6 +108,8 @@ class Produto(models.Model):
     def __str__(self):
         return self.nome
 
+#===============================DetalhesEncomenda=====================================
+
 class DetalhesEncomenda(models.Model):
     encomenda = models.ForeignKey('Encomenda', on_delete=models.CASCADE)
     produto = models.ForeignKey('Produto', on_delete=models.CASCADE)
@@ -107,6 +118,8 @@ class DetalhesEncomenda(models.Model):
 
     def __str__(self):
         return f"Detalhes da Encomenda #{self.encomenda.id}"
+
+#===============================FornecedorBackup======================================
 
 class FornecedorBackup(models.Model):
     nome = models.CharField(max_length=100)
@@ -117,6 +130,8 @@ class FornecedorBackup(models.Model):
 
     def __str__(self):
         return self.nome
+
+#====================================Pedido===========================================
 
 class Pedido(models.Model):
     ESTADO_PEDIDO_CHOICES = [
@@ -138,6 +153,8 @@ class Pedido(models.Model):
     def __str__(self):
         return f"Pedido #{self.id}"
 
+#================================DetalhesPedido=======================================
+
 class DetalhesPedido(models.Model):
     pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
     produto = models.ForeignKey('Produto', on_delete=models.CASCADE)
@@ -146,6 +163,8 @@ class DetalhesPedido(models.Model):
 
     def __str__(self):
         return f"Detalhes do Pedido #{self.pedido.id}"
+
+#=====================================Fatura==========================================
 
 class Fatura(models.Model):
     encomenda = models.ForeignKey('Encomenda', on_delete=models.CASCADE)
@@ -156,3 +175,4 @@ class Fatura(models.Model):
     def __str__(self):
         return f"Fatura #{self.id}"
 
+#====================================FIM==============================================

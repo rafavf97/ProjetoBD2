@@ -832,7 +832,7 @@ def detalhes_fatura_admin(request, fatura_id):
 
 
 #_________________________________________________________________________
-#___________________________MONGODB_______________________________________
+#==========================MONGODB========================================
 
 from django.shortcuts import render
 from django.http import JsonResponse
@@ -965,8 +965,9 @@ def obter_vendas_e_sincronizar(request):
     dados_atualizados = sincronizar_vendas()
     return JsonResponse(dados_atualizados, safe=False)
 
+#======================FIM MONGODB========================================
 #_________________________________________________________________________
-#_________________________________________________________________________
+
 
 #MOSTRAR PRODUTOS PARA O CLIENTE
 '''def comprar(request, cliente_id):
@@ -984,6 +985,8 @@ def obter_vendas_e_sincronizar(request):
         "cliente_id": cliente_id,  # Certifique-se de que este valor está no contexto!
         'core_cliente': cliente
     })'''
+    
+    
 def comprar(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)  # Obtém o cliente corretamente
     
