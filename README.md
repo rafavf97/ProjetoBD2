@@ -129,6 +129,11 @@ ________________________________________GUIA DE UTILIZAÇÃO____________________
 		Login: prof@gmail.com
 		Password: xpto
 
+      2.1-> No caso de ser um Cliente Novo Pode Criar uma Conta:
+        Inserir todos os parâmetros e clicar em "Criar Conta".
+      2.2-> No caso de se ter esquecido qual é a senha:
+         Inserir os dados necerários e clicar em "Alterar".
+
 UTILIZAR AS OUTRAS CONTAS APENAS PARA VERIFICAÇÃO, POR FAVOR NÃO ALTERAR!!!
 
 3-> Ao fazer Login pelo Administrador vai ter acesso a 6 opções:
@@ -159,9 +164,19 @@ UTILIZAR AS OUTRAS CONTAS APENAS PARA VERIFICAÇÃO, POR FAVOR NÃO ALTERAR!!!
       TER EM CONTA QUE SE OS PRODUTOS JÁ EXISTENTES OU QUE TENHAM SIDO ENCOMENDADOS POR CLIENTES OU PEDIDOS POR UM ADMIN NÃO SERÃO APAGADOS!!!
 
 4-> Ao fazer Login pelo Cliente vai ter acesso a 3 opções:
+  -> Comprar:
+      Ao clicar no "Comprar" o Cliente vai selecionar a quantidade e escolher o metodo de pagamento (MBway ou Cartão).
+      Não pode selecionar uma quantidade superior à quantidade disponível.
+      Para a Fatura ser gerada o "Estado de Encomenda" tem de passar a "Enviado". Para o "Estado de Encomenda" mudar o Administrador (O Admin tem de obrigatoriamente mudar o estado da Encomenda).
+  -> Perfil:
+      Aqui o Cliente pode alterar os seus dados e aceder às Encomendas.
+      Para aceder às Encomendad tem de clicar no botão "VER ENCOMENDAS".
+        Posteriormente pode clicar no "+" e ver os detalhes da Encomenda. 
+  -> Faturas:
+      Para o Cliente poder ver as Faturas a Encomenda tem de já ter o "Estado de Encomenda" em "Enviado".
+      Posteriormente pode clicar no "Ver Fatura" e vai encontrar a Fatura relativa à Encomenda em questão.
 
-
-
+4-> O Cliente e o Administrador podem fazer Logout.
 
 
 
