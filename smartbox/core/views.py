@@ -698,6 +698,9 @@ from django.http import JsonResponse
 from datetime import datetime, timedelta
 from django.conf import settings
 from pymongo import MongoClient
+from django.db import connection
+
+MONGO_COLLECTION = settings.MONGO_COLLECTION  
 
 def pagina_grafico(request):
     # Lógica da view, como processar dados e renderizar um template
@@ -707,8 +710,28 @@ def pagina_grafico(request):
 def obter_vendas_10_dias(request):
     # Conectar ao MongoDB
     client = MongoClient('mongodb://localhost:27017/') 
+
+
+
+#__________________________________________________________________________
+    
+    
+def obter_vendas_10_dias(request):
+    # Conectar ao MongoDB
+    
+    #Conectar ao MongoDB Cluster (base de dados online)
+
+    MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
+    client = MongoClient(MONGO_URI)
+    db = client['smartbox']
+    collection = db['encomendas_por_dia']  # Nome da coleção    
+
+    #Conectar ao MongoDB localhost
+    '''
+    client = MongoClient('mongodb://localhost:27017/')  # para localhost
     db = client['SMARTBOX']
     collection = db['encomendas_por_dia']
+    '''     
 
     # Definir a data de hoje e calcular a data de 10 dias atrás
     hoje = datetime.now().strftime("%Y-%m-%d")
@@ -727,7 +750,6 @@ def obter_vendas_10_dias(request):
 
 #____________________________Vendas_______________________________________
 
-from django.conf import settings
 
 def contar_encomendas_por_dia(request):
     with connection.cursor() as cursor:
@@ -741,11 +763,23 @@ def contar_encomendas_por_dia(request):
 
     # Converter os dados para o formato do MongoDB
     dados = [{"data": str(linha[0]), "total_vendas": linha[1]} for linha in resultados]
-
-    # Conectar ao MongoDB
+    
+#Conectar ao MongoDB localhost
+    '''
     mongo_client = settings.MONGO_CLIENT
     mongo_db = settings.MONGO_DB
+
+    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome correto da coleção
+    '''   
+    
+#Conectar ao MongoDB Cluster (base de dados online)
+
+    MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
+    mongo_client = MongoClient(MONGO_URI)
+    mongo_db = mongo_client["smartbox"]  # Nome do banco conforme a imagem
+    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome da coleção conforme a imagem
     mongo_collection = mongo_db["encomendas_por_dia"]  
+
 
     # Atualizar os dados no MongoDB
     for registro in dados:
@@ -758,7 +792,7 @@ def contar_encomendas_por_dia(request):
     return JsonResponse(dados, safe=False)
 
 
-MONGO_COLLECTION = settings.MONGO_COLLECTION  
+#_______________________Sincronizar Vendas_______________________________________
 
 def sincronizar_vendas():
     #Pesquisa os dados do PostgreSQL e insere/atualiza no MongoDB.
