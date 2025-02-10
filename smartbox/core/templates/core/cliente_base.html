@@ -54,8 +54,12 @@
     <header>
         <div class="logo">SMARTBOX</div>
         <nav>
-            <a href="{% url 'cliente_dashboard' core_cliente.id %}">Dashboard</a>
-            <a href="{% url 'logout' %}">Logout</a>
+            {% if cliente %}
+                <a href="{% url 'cliente_dashboard' cliente_id %}">PÁGINA INICIAL</a>
+            {% else %}
+                <a href="#">PÁGINA INICIAL</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">LOGOUT</a>
         </nav>
     </header>
     <main>

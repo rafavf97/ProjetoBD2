@@ -32,10 +32,9 @@
         margin: 20px 0;
         display: flex;
         justify-content: center;
-        gap: 20px;
     }
 
-    .actions button, .actions input {
+    .actions button {
         background-color: white;
         border: 2px solid #000;
         border-radius: 10px;
@@ -86,7 +85,6 @@
 
     <div class="actions">
         <button id="create-product-button">CRIAR NOVO PRODUTO</button>
-        <input type="text" id="search-product" placeholder="Pesquisar produto...">
     </div>
 
     <div class="product-list">
@@ -97,7 +95,6 @@
                     <th>NOME</th>
                     <th>DESCRIÇÃO</th>
                     <th>QUANTIDADE DISPONÍVEL</th>
-                    <!--th>QUANTIDADE RESERVADA</th-->
                     <th>PREÇO COMPRA</th>
                     <th>PREÇO VENDA</th>
                     <th>AÇÕES</th>
@@ -110,7 +107,6 @@
                     <td>{{ core_produto.nome }}</td>
                     <td>{{ core_produto.descricao }}</td>
                     <td>{{ core_produto.quantidade_disponivel }}</td>
-                    <!--td>{{ core_produto.quantidade_reservada }}</td-->
                     <td>{{ core_produto.preco_compra }}</td>
                     <td>{{ core_produto.preco_venda }}</td> 
                     <td>
@@ -143,49 +139,6 @@
         createProductButton.addEventListener('click', () => {
             window.location.href = "{% url 'criar_produto' %}";
         });
-    }
-
-    document.getElementById("search-product").addEventListener("input", function() {
-        let searchQuery = this.value.trim();
-
-        fetch(`/pesquisar_produto/?query=${searchQuery}`)
-            .then(response => response.json())
-            .then(produtos => {
-                let tableBody = document.querySelector("tbody");
-                tableBody.innerHTML = "";
-
-                if (produtos.length === 0 && searchQuery === "") {
-                    fetch(`/pesquisar_produto/?query=todos`)
-                        .then(response => response.json())
-                        .then(data => preencherTabela(data));
-                } else {
-                    preencherTabela(produtos);
-                }
-            })
-            .catch(error => console.error("Erro na pesquisa:", error));
-    });
-
-    function preencherTabela(produtos) {
-        let tableBody = document.querySelector("tbody");
-        tableBody.innerHTML = "";
-
-        produtos.forEach(produto => {
-            let row = `<tr>
-                <td>${produto.id}</td>
-                <td>${produto.nome}</td>
-                <td>${produto.descricao}</td>
-                <td>${produto.quantidade_disponivel}</td>
-                <td>${produto.quantidade_reservada}</td>
-                <td>${produto.preco_compra}</td>
-                <td>${produto.preco_venda}</td>
-                <td>
-                    <button data-product-id="${produto.id}" class="details-button">+</button>
-                </td>
-            </tr>`;
-            tableBody.innerHTML += row;
-        });
-
-        atualizarBotoesDetalhes();
     }
 
     function atualizarBotoesDetalhes() {

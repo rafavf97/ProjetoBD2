@@ -17,6 +17,7 @@ from django.shortcuts import render, get_object_or_404
 from core.models import Cliente
 from datetime import date
 import datetime
+from django.contrib import messages
 
 # Create your views here.
 
@@ -84,7 +85,15 @@ def admin_dashboard(request):
 #CLIENTE DASHBOARD
 def cliente_dashboard(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, "core/cliente_dashboard.html", {"core_cliente": cliente})
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT nome FROM core_cliente WHERE id = %s", [cliente_id])
+        cliente = cursor.fetchone()
+
+    return render(request, "core/cliente_dashboard.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"nome": cliente[0]} if cliente else None  # Evita erro se cliente não existir
+    })
+
 
 def recuperar_senha(request):
     if request.method == 'POST':
@@ -134,11 +143,7 @@ def criar_conta(request):
 
     return render(request, "core/criar_conta.html", {"origem": origem})
 
-def comprar(request, cliente_id):
-    cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/comprar.html', {'core_cliente': cliente})
-
-def perfil(request, cliente_id):
+'''def perfil(request, cliente_id):
     # Buscar o cliente pelo ID
     cliente = get_object_or_404(Cliente, id=cliente_id)
     
@@ -153,7 +158,58 @@ def perfil(request, cliente_id):
         
         cliente.save()  # Salvar as alterações no banco de dados
 
-    return render(request, 'core/perfil.html', {'core_cliente': cliente})
+    return render(request, 'core/perfil.html', {'core_cliente': cliente, "cliente": {"nome": cliente.nome}})'''
+
+'''def perfil(request, cliente_id):
+    # Buscar o cliente pelo ID
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    
+    if request.method == 'POST':
+        # Atualizar os dados do cliente
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()  # Salvar as alterações no banco de dados
+
+    print("CLIENTE ID:", cliente_id)  # Verifica se o ID está correto no console
+
+    return render(request, 'core/perfil.html', {
+        'cliente_id': cliente_id,  # Garante que cliente_id está disponível
+        'cliente': cliente
+    })'''
+def perfil(request, cliente_id):
+    # Buscar cliente no banco de dados
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    if request.method == 'POST':
+        cliente.email = request.POST.get('email')
+        cliente.telefone = request.POST.get('telefone')
+        cliente.nome = request.POST.get('nome')
+        cliente.nif = request.POST.get('nif')
+        cliente.password = request.POST.get('password')
+        cliente.endereco = request.POST.get('endereco')
+        
+        cliente.save()
+
+    # Garante que os dados do cliente estão no contexto do template
+    return render(request, 'core/perfil.html', {
+        'core_cliente': {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id, "cliente": {"nome": cliente.nome}
+    })
+
+
 
 def editar_cliente(request, cliente_id):
     cliente = get_object_or_404(Cliente, id=cliente_id)
@@ -166,12 +222,211 @@ def editar_cliente(request, cliente_id):
         cliente.password = request.POST['password']
         cliente.endereco = request.POST['endereco']
         cliente.save()
-        return redirect('cliente_dashboard', cliente_id=cliente.id)  # Redireciona para a página de perfil
+        return redirect('perfil', cliente_id=cliente.id)  # Redireciona para a página de perfil
 
 
-def faturas(request, cliente_id):
+'''def faturas_cliente(request):
+    """Lista todas as faturas do cliente autenticado"""
+    cliente_id = get_object_or_404(Cliente, id=cliente_id)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_cliente(%s)", [cliente_id])
+        faturas = cursor.fetchall()
+
+    faturas_list = [
+        {
+            "fatura_id": f[0],
+            "data_fatura": f[1],
+            "valor_total": f[2],
+            "pedido_id": f[3] if f[3] else "-"  # Se for None, exibe "-"
+        }
+        for f in faturas
+    ]
+
+    return render(request, "core/faturas_cliente.html", {"faturas": faturas_list})'''
+
+'''def faturas_cliente(request, cliente_id):
+    """Lista todas as faturas do cliente autenticado"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_cliente(%s)", [cliente_id])
+        faturas = cursor.fetchall()
+
+    faturas_list = [
+        {
+            "fatura_id": f[0],
+            "data_fatura": f[1],
+            "valor_total": f[2],
+            "pedido_id": f[3] if f[3] else "-"  # Se for None, exibe "-"
+        }
+        for f in faturas
+    ]
+
+    return render(request, "core/faturas_cliente.html", {"faturas": faturas_list, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
+'''
+
+def faturas_cliente(request, cliente_id):
+    """Lista todas as faturas do cliente autenticado"""
     cliente = get_object_or_404(Cliente, id=cliente_id)
-    return render(request, 'core/faturas.html', {'core_cliente': cliente})
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_faturas_cliente(%s)", [cliente_id])
+        faturas = cursor.fetchall()
+
+    faturas_list = [
+        {
+            "fatura_id": f[0],
+            "data_fatura": f[1],
+            "valor_total": f[2],
+            "pedido_id": f[3] if f[3] else "-"  # Se for None, exibe "-"
+        }
+        for f in faturas
+    ]
+
+    # Garantir que os dados do cliente estão no contexto do template
+    return render(request, "core/faturas_cliente.html", {
+        "faturas": faturas_list,
+        "core_cliente": {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id,
+        "cliente": {"nome": cliente.nome}
+    })
+
+
+
+'''def fatura_detalhada_cliente(request, fatura_id):
+    """Exibe os detalhes de uma fatura específica"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(%s)", [fatura_id])
+        fatura = cursor.fetchone()
+
+    if not fatura:
+        return redirect("faturas_cliente")  # Redireciona se não encontrar a fatura
+
+    fatura_dict = {
+        "fatura_id": fatura[0],
+        "cliente_nome": fatura[1],
+        "cliente_email": fatura[2],
+        "cliente_telefone": fatura[3],
+        "cliente_nif": fatura[4],
+        "cliente_endereco": fatura[5],
+        "administrador_nome": "SMARTBOX",
+        "administrador_nif_empresa": fatura[7],
+        "administrador_endereco_empresa": fatura[8],
+        "administrador_telefone": fatura[9],
+        "administrador_email": fatura[10],
+        "produto_nome": fatura[11],
+        "produto_preco_unitario": fatura[12],
+        "produto_quantidade": fatura[13],
+        "encomenda_valor_total": fatura[14],
+        "encomenda_data": fatura[15],
+        "encomenda_estado": fatura[16],
+        "encomenda_metodo_pagamento": fatura[17],
+    }
+
+    return render(request, "core/fatura_detalhada_cliente.html", {"fatura": fatura_dict})'''
+
+def fatura_detalhada_cliente(request, fatura_id):
+    """Exibe os detalhes de uma fatura específica do cliente"""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(%s)", [fatura_id])
+        fatura = cursor.fetchone()
+
+    if not fatura:
+        return redirect("faturas_cliente")
+
+    cliente = get_object_or_404(Cliente, email=fatura[2])  # Buscando cliente pelo email presente na fatura
+
+    fatura_dict = {
+        "fatura_id": fatura[0],
+        "cliente_nome": fatura[1],
+        "cliente_email": fatura[2],
+        "cliente_telefone": fatura[3],
+        "cliente_nif": fatura[4],
+        "cliente_endereco": fatura[5],
+        "administrador_nome": "SMARTBOX",
+        "administrador_nif_empresa": fatura[7],
+        "administrador_endereco_empresa": fatura[8],
+        "administrador_telefone": fatura[9],
+        "administrador_email": fatura[10],
+        "produto_nome": fatura[11],
+        "produto_preco_unitario": fatura[12],
+        "produto_quantidade": fatura[13],
+        "encomenda_valor_total": fatura[14],
+        "encomenda_data": fatura[15],
+        "encomenda_estado": fatura[16],
+        "encomenda_metodo_pagamento": fatura[17],
+    }
+
+    # Garantir que os dados do cliente estão no contexto do template
+    return render(request, "core/fatura_detalhada_cliente.html", {
+        "fatura": fatura_dict,
+        "core_cliente": {
+            "id": cliente.id,
+            "email": cliente.email,
+            "telefone": cliente.telefone,
+            "nome": cliente.nome,
+            "nif": cliente.nif,
+            "password": cliente.password,
+            "endereco": cliente.endereco
+        },
+        "cliente_id": cliente.id,
+        "cliente": {"nome": cliente.nome}
+    })
+
+def cliente_ver_encomendas(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    with connection.cursor() as cursor:
+        # Chamando a função PostgreSQL para listar encomendas do cliente
+        cursor.execute("SELECT * FROM f_listar_encomendas_cliente(%s)", [cliente_id])
+        encomendas = cursor.fetchall()
+
+    return render(request, "core/cliente_ver_encomendas.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"id": cliente.id, "nome": cliente.nome},
+        "encomendas": encomendas
+    })
+
+def cliente_detalhes_encomenda(request, cliente_id, encomenda_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_detalhes_encomenda(%s)", [encomenda_id])
+        detalhes = cursor.fetchone()
+
+    if detalhes:
+        detalhes_dict = {
+            "encomenda_id": detalhes[0],  # ID da encomenda
+            "cliente_nome": detalhes[1],  # Nome do Cliente
+            "cliente_email": detalhes[2],  # Email do Cliente
+            "cliente_telefone": detalhes[3],  # Telefone do Cliente
+            "produto_nome": detalhes[4],  # Nome do Produto
+            "preco_unidade": detalhes[5],  # Preço Unitário
+            "quantidade": detalhes[6],  # Quantidade
+            "valor_total": detalhes[7],  # Valor Total
+            "data_encomenda": detalhes[8],  # Data da Encomenda
+            "estado": detalhes[9],  # Estado
+            "metodo_pagamento": detalhes[10],  # Método de Pagamento
+        }
+    else:
+        detalhes_dict = None
+
+    return render(request, "core/cliente_detalhes_encomenda.html", {
+        "cliente_id": cliente_id,
+        "cliente": {"id": cliente.id, "nome": cliente.nome},
+        "encomenda_id": encomenda_id,
+        "detalhes": detalhes_dict
+    })
+
+
+
 #FIM CLIENTE DASHBOARD
 
 #PRODUTOS
@@ -207,18 +462,22 @@ def criar_produto(request):
     if request.method == 'POST':
         nome = request.POST.get('nome')
         descricao = request.POST.get('descricao')
-        quantidade_disponivel = request.POST.get('quantidade_disponivel')
-        quantidade_reservada = request.POST.get('quantidade_reservada')
         preco_compra = request.POST.get('preco_compra')
         preco_venda = request.POST.get('preco_venda')
 
+        # Define sempre como zero
+        quantidade_disponivel = 0
+        quantidade_reservada = 0
+
         with connection.cursor() as cursor:
-            cursor.execute("CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda])
+            cursor.execute(
+                "CALL p_inserir_produto(%s, %s, %s, %s, %s, %s)", 
+                [nome, descricao, quantidade_disponivel, quantidade_reservada, preco_compra, preco_venda]
+            )
 
         # Obtém a URL da página anterior
-        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  # Caso não exista referência, vai para /gerir_produtos/
+        redirect_url = request.POST.get('redirect_url', 'core/gerir_produtos/')  
 
-        # Redireciona para a URL anterior
         return HttpResponseRedirect(redirect_url)
 
     return render(request, 'core/criar_produto.html')
@@ -424,14 +683,11 @@ def confirmar_pedido(request):
             if not admin:
                 return JsonResponse({"success": False, "error": "Nenhum administrador encontrado!"}, status=400)
 
-            # Obtém a data atual corretamente em Python
-            data_fatura = datetime.date.today()
-
             # Inserindo o pedido na tabela core_pedido via PROCEDIMENTO
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "CALL p_criar_pedido(%s, %s, %s, 'Enviado', %s, %s)",
-                    [fornecedor.id, admin.id, metodo_pagamento, data_fatura, valor_total]
+                    "CALL p_criar_pedido(%s, %s, %s, 'Enviado', CURRENT_DATE, %s)",
+                    [fornecedor.id, admin.id, metodo_pagamento, valor_total]
                 )
                 
                 # Recupera o ID do último pedido inserido
@@ -451,8 +707,8 @@ def confirmar_pedido(request):
 
             # 🔹 Inserindo a fatura do pedido via PROCEDIMENTO 🔹
             with connection.cursor() as cursor:
-                cursor.execute("CALL p_criar_fatura(%s, %s, %s, %s)",
-                    [data_fatura, valor_total, pedido_id, None])  # Passando NULL para encomenda_id
+                cursor.execute("CALL p_criar_fatura(CURRENT_DATE, %s, %s, %s)",
+                    [valor_total, pedido_id, None])
 
             return JsonResponse({"success": True})  # Responde com sucesso
 
@@ -573,6 +829,7 @@ def detalhes_fatura_admin(request, fatura_id):
 
 
 
+
 #_________________________________________________________________________
 #___________________________MONGODB_______________________________________
 
@@ -581,18 +838,37 @@ from django.http import JsonResponse
 from datetime import datetime, timedelta
 from django.conf import settings
 from pymongo import MongoClient
+from django.db import connection
+
+MONGO_COLLECTION = settings.MONGO_COLLECTION  
+
 
 
 def pagina_grafico(request):
     # Lógica da view, como processar dados e renderizar um template
-    return render(request, 'core/pagina_grafico.html')
+    dados_atualizados = sincronizar_vendas()
+    return render(request, 'core/pagina_grafico.html',  {'dados_atualizados': dados_atualizados})
+
+
+#__________________________________________________________________________
     
     
 def obter_vendas_10_dias(request):
     # Conectar ao MongoDB
-    client = MongoClient('mongodb://localhost:27017/')  # Ajuste se necessário
+    
+    #Conectar ao MongoDB Cluster (base de dados online)
+
+    MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
+    client = MongoClient(MONGO_URI)
+    db = client['smartbox']
+    collection = db['encomendas_por_dia']  # Nome da coleção    
+
+    #Conectar ao MongoDB localhost
+    '''
+    client = MongoClient('mongodb://localhost:27017/')  # para localhost
     db = client['SMARTBOX']
-    collection = db['vendas_por_dia']
+    collection = db['encomendas_por_dia']
+    '''     
 
     # Definir a data de hoje e calcular a data de 10 dias atrás
     hoje = datetime.now().strftime("%Y-%m-%d")
@@ -609,24 +885,255 @@ def obter_vendas_10_dias(request):
 
     return JsonResponse(vendas_lista, safe=False)
 
-"""
-def obter_vendas_10_dias(request):
-    # Exemplo de dados, substitua com dados reais do banco
-    vendas = [
-        {"data": "2025-02-01", "vendas": 100},
-        {"data": "2025-02-02", "vendas": 170},
-        {"data": "2025-02-03", "vendas": 50},
-        {"data": "2025-02-04", "vendas": 380},
-        {"data": "2025-02-05", "vendas": 40},
-        {"data": "2025-02-06", "vendas": 122},
-        {"data": "2025-02-07", "vendas": 200},
-        {"data": "2025-02-08", "vendas": 150},
-        {"data": "2025-02-09", "vendas": 240},
-        {"data": "2025-02-10", "vendas": 205},
-    ]
-    return JsonResponse(vendas, safe=False)
+#____________________________Vendas_______________________________________
 
-"""
+
+def contar_encomendas_por_dia(request):
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT data_encomenda, COUNT(*) AS total_encomendas
+            FROM core_encomenda
+            GROUP BY data_encomenda
+            ORDER BY data_encomenda DESC
+        """)
+        resultados = cursor.fetchall()
+
+    # Converter os dados para o formato do MongoDB
+    dados = [{"data": str(linha[0]), "total_vendas": linha[1]} for linha in resultados]
+    
+#Conectar ao MongoDB localhost
+    '''
+    mongo_client = settings.MONGO_CLIENT
+    mongo_db = settings.MONGO_DB
+    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome correto da coleção
+    '''   
+    
+#Conectar ao MongoDB Cluster (base de dados online)
+
+    MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
+    mongo_client = MongoClient(MONGO_URI)
+    mongo_db = mongo_client["smartbox"]  # Nome do banco conforme a imagem
+    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome da coleção conforme a imagem
+
+    # Atualizar os dados no MongoDB
+    for registro in dados:
+        mongo_collection.update_one(
+            {"data": registro["data"]},  # Condição para evitar duplicados
+            {"$set": registro},  
+            upsert=True  # Insere se não existir
+        )
+
+    return JsonResponse(dados, safe=False)
+
+
+#_______________________Sincronizar Vendas_______________________________________
+
+def sincronizar_vendas():
+    """
+    Busca os dados do PostgreSQL e insere/atualiza no MongoDB.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT data_encomenda, COUNT(*) AS total_vendas
+            FROM core_encomenda
+            GROUP BY data_encomenda
+            ORDER BY data_encomenda DESC
+            LIMIT 10
+        """)
+        resultados = cursor.fetchall()
+
+    vendas_mongo = []
+    for data, total in resultados:
+        data_str = data.strftime('%Y-%m-%d')
+
+        # Atualiza ou insere no MongoDB
+        MONGO_COLLECTION.update_one(
+            {"data": data_str},
+            {"$set": {"total_vendas": total}},
+            upsert=True  # Se não existir, cria um novo documento
+        )
+
+        vendas_mongo.append({"data": data_str, "vendas": total})
+
+    return vendas_mongo
+
+def obter_vendas_e_sincronizar(request):
+    """
+    View que sincroniza PostgreSQL → MongoDB e retorna os dados.
+    """
+    dados_atualizados = sincronizar_vendas()
+    return JsonResponse(dados_atualizados, safe=False)
 
 #_________________________________________________________________________
 #_________________________________________________________________________
+
+#MOSTRAR PRODUTOS PARA O CLIENTE
+'''def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    return render(request, 'core/comprar.html', {'core_cliente': cliente})'''
+
+'''def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_produtos()")
+        produtos = cursor.fetchall()
+    
+    return render(request, "core/comprar.html", {
+        "produtos": produtos,
+        "cliente_id": cliente_id,  # Certifique-se de que este valor está no contexto!
+        'core_cliente': cliente
+    })'''
+def comprar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)  # Obtém o cliente corretamente
+    
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_produtos()")
+        produtos = cursor.fetchall()
+    
+    return render(request, "core/comprar.html", {
+        "produtos": produtos,
+        "cliente_id": cliente_id,  # Certifica-se de passar o cliente_id corretamente
+        "cliente": {"nome": cliente.nome}  # Passa também o nome do cliente
+    })
+
+def cliente_encomendar(request, cliente_id):
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    with connection.cursor() as cursor:
+        # Buscar detalhes do produto selecionado
+        produto_id = request.GET.get("produto_id") 
+        cursor.execute("SELECT * FROM f_listar_produtos() WHERE id_p = %s", [produto_id])
+        produto = cursor.fetchone()
+
+    if request.method == "POST":
+        quantidade = int(request.POST.get("quantidade"))
+        metodo_pagamento = request.POST.get("metodo_pagamento")
+
+        if quantidade > produto[3]:  # Verifica se há estoque suficiente
+            return redirect("cliente_encomendar", cliente_id=cliente_id)
+
+
+        with connection.cursor() as cursor:
+            # Criar a encomenda
+            cursor.execute(
+                "CALL p_criar_encomenda(%s, %s, %s, %s, %s, %s)",
+                [cliente_id, 1, metodo_pagamento, "Pendente", date.today(), quantidade * produto[6]]
+            )
+
+            # Recuperar o ID da última encomenda criada
+            cursor.execute("SELECT id FROM core_encomenda ORDER BY id DESC LIMIT 1")
+            encomenda_id = cursor.fetchone()[0]
+
+            # Criar detalhes da encomenda
+            cursor.execute(
+                "CALL p_criar_detalhes_encomenda(%s, %s, %s, %s)",
+                [encomenda_id, produto_id, quantidade, produto[6]]
+            )
+
+            # Atualizar o estoque do produto
+            cursor.execute(
+                "UPDATE core_produto SET quantidade_disponivel = quantidade_disponivel - %s WHERE id = %s",
+                [quantidade, produto_id]
+            )
+
+        
+        return redirect("cliente_dashboard", cliente_id=cliente_id)
+    print("CLIENTE ID:", cliente_id)
+    return render(request, "core/cliente_encomendar.html", {"produto": produto, "cliente_id": cliente_id, "cliente": {"nome": cliente.nome}})
+
+
+def gestao_encomendas(request):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT * FROM f_listar_todas_encomendas()")
+        encomendas = cursor.fetchall()
+
+    return render(request, "core/gestao_encomendas.html", {
+        "encomendas": encomendas
+    })
+
+def detalhes_encomenda_admin(request, encomenda_id):
+    with connection.cursor() as cursor:
+        # Buscar detalhes da encomenda
+        cursor.execute("SELECT * FROM f_detalhes_encomenda(%s)", [encomenda_id])
+        detalhes = cursor.fetchone()
+
+    # Buscar a fatura associada
+        cursor.execute("SELECT id FROM core_fatura WHERE encomenda_id = %s", [encomenda_id])
+        fatura = cursor.fetchone()
+
+        fatura_id = fatura[0] if fatura else None
+    
+    if detalhes:
+        detalhes_dict = {
+            "encomenda_id": detalhes[0],
+            "cliente_nome": detalhes[1],
+            "cliente_email": detalhes[2],
+            "cliente_telefone": detalhes[3],
+            "produto_nome": detalhes[4],
+            "preco_unidade": detalhes[5],
+            "quantidade": detalhes[6],
+            "valor_total": detalhes[7],
+            "data_encomenda": detalhes[8],
+            "estado": detalhes[9],
+            "metodo_pagamento": detalhes[10],
+            "fatura_id": fatura_id
+        }
+    else:
+        detalhes_dict = None
+
+    if request.method == "POST" and detalhes_dict["estado"] == "Pendente":
+        with connection.cursor() as cursor:
+            # Atualizar o estado da encomenda para 'Enviado'
+            cursor.execute("UPDATE core_encomenda SET estado = 'Enviado' WHERE id = %s", [encomenda_id])
+
+            # Criar a fatura para essa encomenda
+            cursor.execute("CALL p_criar_fatura(CURRENT_DATE, %s, NULL, %s)", [detalhes_dict["valor_total"], encomenda_id])
+
+
+        
+        return redirect("gestao_encomendas")
+
+    return render(request, "core/detalhes_encomenda_admin.html", {
+        "detalhes": detalhes_dict
+    })
+
+def detalhes_fatura_cliente_admin(request, fatura_id):
+    with connection.cursor() as cursor:
+        # Buscar detalhes da fatura associada à encomenda
+        cursor.execute("SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(%s)", [fatura_id])
+        fatura = cursor.fetchone()
+
+    print(f"FATURA ID: {fatura_id}")
+    print(f"FATURA DETALHES: {fatura}") 
+
+
+    if fatura is None:
+        return redirect("gestao_encomendas")  # Redireciona para a página de encomendas
+
+    fatura_dict = {
+        "fatura_id": fatura[0],
+        "cliente_nome": fatura[1],
+        "cliente_email": fatura[2],
+        "cliente_telefone": fatura[3],
+        "cliente_nif": fatura[4],
+        "cliente_endereco": fatura[5],
+        "administrador_nome": fatura[6],
+        "administrador_nif_empresa": fatura[7],
+        "administrador_endereco_empresa": fatura[8],
+        "administrador_telefone": fatura[9],
+        "administrador_email": fatura[10],
+        "produto_nome": fatura[11],
+        "produto_preco_unitario": fatura[12],
+        "produto_quantidade": fatura[13],
+        "encomenda_valor_total": fatura[14],
+        "encomenda_data": fatura[15],
+        "encomenda_estado": fatura[16],
+        "encomenda_metodo_pagamento": fatura[17],
+        
+    }
+
+    return render(request, "core/detalhes_fatura_cliente_admin.html", {
+        "fatura": fatura_dict
+    })
+
+
+

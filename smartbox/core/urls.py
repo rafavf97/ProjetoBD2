@@ -2,10 +2,12 @@ from django.urls import path
 from . import views
 from .views import login_view, admin_dashboard, cliente_dashboard, criar_conta, recuperar_senha, gerir_user, detalhes_user_admin, pesquisar_utilizador, apagar_utilizador, editar_utilizador
 from django.contrib.auth import views as auth_views
-from core.views import detalhes_fatura_admin, gestao_faturas_admin, historico_pedidos, detalhes_pedido_admin, gestao_pedidos, confirmar_pedido, pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
+from core.views import cliente_encomendar, comprar, detalhes_fatura_admin, gestao_faturas_admin, historico_pedidos, detalhes_pedido_admin, gestao_pedidos, confirmar_pedido, pesquisar_utilizador, pesquisar_produto, gerir_produtos, detalhes_produto_admin, editar_produto, apagar_produto
 from django.urls import path
-
+from core.views import faturas_cliente, fatura_detalhada_cliente
 from core.views import pagina_grafico, obter_vendas_10_dias  
+from .views import contar_encomendas_por_dia
+
 
 urlpatterns = [
     path('fornecedores/', views.listar_fornecedores, name='listar_fornecedores'),
@@ -31,12 +33,19 @@ urlpatterns = [
     path("confirmar_pedido/", confirmar_pedido, name="confirmar_pedido"),
     path('comprar/<int:cliente_id>/', views.comprar, name='comprar'),
     path('perfil/<int:cliente_id>/', views.perfil, name='perfil'),
-    path('faturas/<int:cliente_id>/', views.faturas, name='faturas'),
     path('editar_cliente/<int:cliente_id>/', views.editar_cliente, name='editar_cliente'),
     path("historico_pedidos/", historico_pedidos, name="historico_pedidos"),
     path("detalhes_pedido_admin/<int:pedido_id>/", detalhes_pedido_admin, name="detalhes_pedido_admin"),
     path('gestao_faturas_admin/', views.gestao_faturas_admin, name='gestao_faturas_admin'),
     path('detalhes_fatura_admin/<int:fatura_id>/', views.detalhes_fatura_admin, name='detalhes_fatura_admin'),
+    path('cliente_encomendar/<int:cliente_id>/', views.cliente_encomendar, name='cliente_encomendar'),
+    path('cliente_encomendas/<int:cliente_id>/', views.cliente_ver_encomendas, name='cliente_ver_encomendas'),
+    path('cliente_encomenda_detalhes/<int:cliente_id>/<int:encomenda_id>/', views.cliente_detalhes_encomenda, name='detalhes_encomenda_cliente'),
+    path('gestao_encomendas/', views.gestao_encomendas, name='gestao_encomendas'),
+    path('detalhes_encomenda_admin/<int:encomenda_id>/', views.detalhes_encomenda_admin, name='detalhes_encomenda_admin'),
+    path('detalhes_fatura_cliente_admin/<int:fatura_id>/', views.detalhes_fatura_cliente_admin, name='detalhes_fatura_cliente_admin'),
+    path("faturas_cliente/<int:cliente_id>/", views.faturas_cliente, name="faturas_cliente"),
+    path("fatura_detalhada_cliente/<int:fatura_id>/", views.fatura_detalhada_cliente, name="fatura_detalhada_cliente"),
     
     
     #_________________________________________________________________________
@@ -45,8 +54,9 @@ urlpatterns = [
     path('pagina-grafico/', views.pagina_grafico, name='pagina_grafico'),
     path('obter-vendas-10-dias/', views.obter_vendas_10_dias, name='obter_vendas_10_dias'),
     
-    #_________________________________________________________________________
-    #_________________________________________________________________________
+    path('encomendas_por_dia/', contar_encomendas_por_dia, name='encomendas_por_dia'),
     
     
+    #_________________________________________________________________________
+    #_________________________________________________________________________
 ]
