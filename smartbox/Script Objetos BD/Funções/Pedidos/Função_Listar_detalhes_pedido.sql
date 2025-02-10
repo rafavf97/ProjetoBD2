@@ -1,3 +1,4 @@
+#FUNÇÃO PARA MOSTRAR UM PEDIDO ESPECIFICO
 CREATE OR REPLACE FUNCTION f_detalhes_pedido(p_pedido_id BIGINT)
 RETURNS TABLE (
     pedido_id BIGINT,
@@ -35,4 +36,4 @@ BEGIN
 END;
 $$;
 
-SELECT * FROM f_detalhes_pedido(1);
+SELECT * FROM f_detalhes_pedido(35);

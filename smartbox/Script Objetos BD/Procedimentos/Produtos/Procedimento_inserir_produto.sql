@@ -16,8 +16,7 @@ BEGIN
 END;
 $$;
 
---Conta Philippe
+#TESTE
 CALL p_inserir_produto (/*Nome Produto*/'Xiaomi', /*descrição Produto*/'inserção teste', /*quantidade disponivel*/10, /*quantidade reservada*/ 0, /*preço compra*/ 20, /*preço venda*/50);
---FIM PROCEDIMENTO ADICIONAR CLIENTE
 
 select * from core_produto;

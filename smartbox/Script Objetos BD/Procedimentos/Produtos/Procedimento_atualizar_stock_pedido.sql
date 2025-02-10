@@ -1,8 +1,9 @@
+#PROCEDIMENTO PARA ATUALIZAR O STOCK DOS PRODUTOS PARA OS PEDIDOS
 CREATE OR REPLACE PROCEDURE p_atualizar_stock_pedido(p_pedido_id BIGINT)
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    -- Atualiza a quantidade disponível dos produtos encomendados
+    -- Atualiza a quantidade disponível dos produtos pedidos
     UPDATE core_produto 
     SET quantidade_disponivel = quantidade_disponivel + (
         SELECT quantidade 
@@ -17,3 +18,6 @@ BEGIN
     );
 END;
 $$;
+
+#TESTE
+CALL p_atualizar_stock_pedido(41);
