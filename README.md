@@ -118,8 +118,47 @@ Os testes são executados na base de dados temporária 'test_teste' criada pelo 
 __________________Fim Parte dos Testes____________________
 
 
+________________________________________GUIA DE UTILIZAÇÃO____________________________________________
 
+1-> Ao aceder ao site pelo IP: "http://127.0.0.1:8000" acrescentar "/login/" de maneira a obter isto: "http://127.0.0.1:8000/login/".
+2-> Login escolher entre Admin ou Cliente:
+	->Admin:
+		Login: adminprof@admin.com
+		Password: 123
+	->Cliente:
+		Login: prof@gmail.com
+		Password: xpto
 
+UTILIZAR AS OUTRAS CONTAS APENAS PARA VERIFICAÇÃO, POR FAVOR NÃO ALTERAR!!!
+
+3-> Ao fazer Login pelo Administrador vai ter acesso a 6 opções:
+	-> Utilizadores:
+      Pode criar Novo Utilizador;
+      Ao clicar no "+" pode alterar a informação do utilizador;
+      Para pesquisar pelo Utilizador utilizar o nome completo conforme está na tabela.
+	-> Encomendas:
+      No caso do estado da encomenda apontar "Enviado", ao clicar no "+" pode ver os detalhes da encomenda;
+      Ainda no "+" pode Clicar em "Ver Fatura" e vê diretamente a Fatura relativa à mesma Encomenda.
+      No caso do estado da encomenda apontar "Pendente", ao clicar no "+" o administrador pode mudar o estado da encomenda para "Enviado" e posteriormente ver os detalhes da encomenda e então depois também aceder ao "Ver Fatura".
+	-> Faturas:
+      Ao clicar no "+" pode ver os detalhes da Fatura relativa ao Pedido;
+	-> Vendas:
+      Pode Ver o gráfico das vendas, pode atualizar o gráfico clicando no botão "Atualizar Gráfico".
+      Os dados são sincronizados logo quando prime o botão ou quando dá refresh da página.
+	-> Pedidos:
+      Pode Selecionar o Produto que quer comprar ao Fornecedor;
+      Escolhe a quantidade;
+      Escolhe o método de pagamento (MBWay ou Cartão).
+      Confirmar o Pedido, ao confirmar o pedido é gerada a fatura que fica disponível na página Faturas do Administrador.
+      Histórico de Pedidos, pode ver os detalhes do pedido, o estado e ao clicar no "+" vê todos os detalhes relativos ao pedido.
+      O botão "Cancelar" limpa o formulário.
+	-> Produtos:
+      Pode Criar um novo Produto;
+      Ao clicar no "+" pode alterar as informações dos Produtos;
+      Pode alterar as informações dos produtos ou apagar.
+      TER EM CONTA QUE SE OS PRODUTOS JÁ EXISTENTES OU QUE TENHAM SIDO ENCOMENDADOS POR CLIENTES OU PEDIDOS POR UM ADMIN NÃO SERÃO APAGADOS!!!
+
+4-> Ao fazer Login pelo Cliente vai ter acesso a 3 opções:
 
 
 
