@@ -1,4 +1,4 @@
---PROCEDIMENO PARA ATUALIZAR UM CLIENTE
+#PROCEDIMENTO PARA ATUALIZAR UM CLIENTE
 CREATE OR REPLACE PROCEDURE p_atualizar_cliente(
     p_id_cliente bigINT,
     p_nome_c VARCHAR(100),
@@ -24,4 +24,4 @@ $$;
 
 
 CALL p_atualizar_cliente (/*ID DO CLIENTE A DAR UPDATE*/4, /*Nome*/'Philippe Direito', /*email*/'pd17183@gmail.com', /*password*/'123456', /*telefone*/ 967513234, /*NIF*/ 213467465, /*Morada*/'Av. Luis Martins nº34-1º');
---FIM PROCEDIMENTO ATUALIZAR CLIENTE
+#FIM PROCEDIMENTO ATUALIZAR CLIENTE

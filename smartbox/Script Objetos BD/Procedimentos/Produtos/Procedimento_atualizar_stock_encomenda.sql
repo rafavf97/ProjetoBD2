@@ -1,3 +1,4 @@
+#PROCEDIMENTO PARA ATUALIZAR O STOCK DOS PRODUTOS PARA AS ENCOMENDAS
 CREATE OR REPLACE PROCEDURE p_atualizar_stock_encomenda(p_encomenda_id BIGINT)
 LANGUAGE plpgsql
 AS $$
@@ -17,3 +18,6 @@ BEGIN
     );
 END;
 $$;
+
+#TESTE
+CALL p_atualizar_stock_encomenda(34);

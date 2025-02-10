@@ -1,4 +1,4 @@
---PROCEDIMENO PARA ADICIONAR UM NOVO CLIENTE
+#PROCEDIMENO PARA ADICIONAR UM NOVO CLIENTE
 CREATE OR REPLACE PROCEDURE p_criar_cliente(
     p_nome VARCHAR(100),
     p_email VARCHAR(100),
@@ -15,6 +15,6 @@ BEGIN
 END;
 $$;
 
---Conta Philippe
+#Conta Philippe
 CALL p_criar_cliente (/*Nome*/'Philippe Direito', /*email*/'pd17183@gmail.com', /*password*/'123456', /*telefone*/ 967513234, /*NIF*/ 213467465, /*Morada*/'Av. Luis Martins nº34-1º');
---FIM PROCEDIMENTO ADICIONAR CLIENTE
+#FIM PROCEDIMENTO ADICIONAR CLIENTE

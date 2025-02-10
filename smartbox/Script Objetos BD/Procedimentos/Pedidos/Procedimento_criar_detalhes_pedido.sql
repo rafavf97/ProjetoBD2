@@ -1,3 +1,4 @@
+#PROCEDIMENTO PARA CRIAR OS DETALHES DE UM PEDIDO
 CREATE OR REPLACE PROCEDURE p_criar_detalhes_pedido(
     p_pedido_id BIGINT,
     p_produto_id BIGINT,
@@ -12,4 +13,5 @@ BEGIN
 END;
 $$;
 
-CALL p_criar_detalhes_pedido(12, 61, 10, 300);
+#TESTE
+CALL p_criar_detalhes_pedido(35, 73, 10, 300);

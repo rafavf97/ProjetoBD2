@@ -1,3 +1,4 @@
+#PROCEDIMENTO PARA CRIAR OS DETALHES DE UMA ENCOMENDA
 CREATE OR REPLACE PROCEDURE p_criar_detalhes_encomenda(
     p_encomenda_id BIGINT,
     p_produto_id BIGINT,
@@ -12,4 +13,5 @@ BEGIN
 END;
 $$;
 
-CALL p_criar_detalhes_encomenda(1, 37, 10, 300);
+#Teste
+CALL p_criar_detalhes_encomenda(21, 73, 10, 300);

@@ -1,3 +1,4 @@
+#PROCEDIMENTO PARA CRIAR UMA NOVA ENCOMENDA
 CREATE OR REPLACE PROCEDURE p_criar_encomenda(
     p_cliente_id BIGINT,
     p_admin_id BIGINT,
@@ -15,4 +16,5 @@ BEGIN
 END;
 $$;
 
+#TESTE
 CALL p_criar_encomenda(37,1,'MBway','Enviado', CURRENT_DATE, 1000);

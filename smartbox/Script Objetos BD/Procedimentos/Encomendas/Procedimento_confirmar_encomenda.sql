@@ -1,4 +1,4 @@
--- PROCEDIMENTO PARA CONFIRMAR ENVIO DE UMA ENCOMENDA E GERAR A FATURA
+#PROCEDIMENTO PARA CONFIRMAR ENVIO DE UMA ENCOMENDA E GERAR A FATURA
 CREATE OR REPLACE PROCEDURE p_confirmar_envio_encomenda_admin(p_encomenda_id BIGINT)
 LANGUAGE plpgsql
 AS $$
@@ -10,5 +10,5 @@ BEGIN
 END;
 $$;
 
--- TESTAR:
-CALL p_confirmar_envio_encomenda_admin(1);
+#TESTAR:
+CALL p_confirmar_envio_encomenda_admin(21);
