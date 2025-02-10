@@ -724,7 +724,7 @@ def obter_vendas_10_dias(request):
     MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
     client = MongoClient(MONGO_URI)
     db = client['smartbox']
-    collection = db['encomendas_por_dia']  # Nome da coleção    
+    collection = db['encomendas_por_dia']     
 
     #Conectar ao MongoDB localhost
     '''
@@ -768,16 +768,15 @@ def contar_encomendas_por_dia(request):
     '''
     mongo_client = settings.MONGO_CLIENT
     mongo_db = settings.MONGO_DB
-
-    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome correto da coleção
+    mongo_collection = mongo_db["encomendas_por_dia"] 
     '''   
     
 #Conectar ao MongoDB Cluster (base de dados online)
 
     MONGO_URI = "mongodb+srv://philippedireito:1234@smartbox.pwzoc.mongodb.net/?authMechanism=SCRAM-SHA-1"
     mongo_client = MongoClient(MONGO_URI)
-    mongo_db = mongo_client["smartbox"]  # Nome do banco conforme a imagem
-    mongo_collection = mongo_db["encomendas_por_dia"]  # Nome da coleção conforme a imagem
+    mongo_db = mongo_client["smartbox"]  
+    mongo_collection = mongo_db["encomendas_por_dia"]  
     mongo_collection = mongo_db["encomendas_por_dia"]  
 
 
@@ -814,7 +813,7 @@ def sincronizar_vendas():
         MONGO_COLLECTION.update_one(
             {"data": data_str},
             {"$set": {"total_vendas": total}},
-            upsert=True  # Se não existir, cria um novo documento
+            upsert=True 
         )
 
         vendas_mongo.append({"data": data_str, "vendas": total})
