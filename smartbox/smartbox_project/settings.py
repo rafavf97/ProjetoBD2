@@ -82,6 +82,10 @@ DATABASES = {
         'PASSWORD': 'AVNS_dORDZbyzKyNfXhjja3C',
         'HOST': 'pg-grupo4-tp-bd2.d.aivencloud.com',
         'PORT': '21446',
+        'TEST': {
+            'NAME': 'test_teste',  # Define explicitamente a base de dados para testes
+            'MIRROR': 'default',   # Usa a base sem recriar
+        },
     }
 }
 

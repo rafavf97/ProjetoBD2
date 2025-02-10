@@ -1,3 +1,4 @@
+#FUNÇÃO PARA LISTAR TODAS AS ENCOMENDAS
 CREATE OR REPLACE FUNCTION f_listar_todas_encomendas()
 RETURNS TABLE (
     id_encomenda BIGINT,
