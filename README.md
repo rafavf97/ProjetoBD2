@@ -10,9 +10,6 @@ Tem os Protótipos na pasta correspondente.
 Scripts de criação e inserção na pasta "Scripts Criação"
 As funções criadas assim como os procedimentos (nas pastas correspondentes)
 
-
-
-
 ________________________MongoDB___________________________
 
 No que toca à instalação para base de dados MongoDb não será necessário grandes instalações.
@@ -64,7 +61,10 @@ ___________________Fim Parte do MongoDB___________________
 
 _____________________PostgreSQL___________________________
 
-Para a Base de Dados em SQL será necessário de correr 2 scripts (um de cada vez):
+NÂO UTILIZAR OS SCIPTS ABAIXO A MENOS QUE SEJA PARA FAZER UMA BASE DE DADOS NOVA!!!
+
+Para Criar a Base de Dados em SQL é aconcelhado criar uma local e fazer as alterações no código para fazer a ligação.
+Posteriormente será necessário de correr 2 scripts (um de cada vez):
 
   1º - Script_Criação.sql
   2º - Script_Inserção.sql
