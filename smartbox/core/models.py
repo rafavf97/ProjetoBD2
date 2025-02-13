@@ -12,7 +12,7 @@ class Cliente(models.Model):
     id = models.AutoField(primary_key=True)
     nome = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    password = models.CharField(max_length=255)  # Armazenando senha em texto simples
+    password = models.CharField(max_length=255)  
     telefone = models.IntegerField(null=True)
     nif = models.IntegerField()
     endereco = models.CharField(max_length=200)

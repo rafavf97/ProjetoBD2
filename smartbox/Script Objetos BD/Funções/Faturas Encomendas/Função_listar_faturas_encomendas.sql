@@ -1,3 +1,4 @@
+#FUNÇÃO PARA LISTAR TODAS AS FATURAS DE UM CLIENTE
 CREATE OR REPLACE FUNCTION f_listar_faturas_cliente(p_cliente_id BIGINT)
 RETURNS TABLE (
     fatura_id BIGINT,
@@ -21,4 +22,4 @@ END;
 $$;
 
 -- Teste:
-SELECT * FROM f_listar_faturas_cliente(5);
+SELECT * FROM f_listar_faturas_cliente(37);

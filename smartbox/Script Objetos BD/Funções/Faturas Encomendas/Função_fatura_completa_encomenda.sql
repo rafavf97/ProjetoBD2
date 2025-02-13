@@ -1,4 +1,4 @@
--- FUNÇÃO PARA LISTAR TODOS OS DETALHES DE UMA FATURA ASSOCIADA A UMA ENCOMENDA
+#FUNÇÃO PARA LISTAR TODOS OS DETALHES DE UMA FATURA ASSOCIADA A UMA ENCOMENDA
 CREATE OR REPLACE FUNCTION f_listar_detalhes_completos_fatura_encomenda(p_fatura_id BIGINT)
 RETURNS TABLE (
     fatura_id BIGINT,
@@ -53,6 +53,6 @@ BEGIN
 END;
 $$;
 
--- TESTE
+#TESTE
 SELECT * FROM f_listar_detalhes_completos_fatura_encomenda(19);
 select * from core_fatura

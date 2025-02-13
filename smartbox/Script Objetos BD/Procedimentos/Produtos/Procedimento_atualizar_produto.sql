@@ -1,4 +1,4 @@
---PROCEDIMENO PARA ATUALIZAR UM PRODUTO
+#PROCEDIMENO PARA ATUALIZAR UM PRODUTO
 CREATE OR REPLACE PROCEDURE p_atualizar_produto(
     p_id_produto bigINT,
     p_nome_p VARCHAR(100),
@@ -24,11 +24,12 @@ $$;
 
 
 CALL p_atualizar_produto (
-    /*ID DO PRODUTO A DAR UPDATE*/45, 
+    /*ID DO PRODUTO A DAR UPDATE*/73, 
     /*Nome*/'a',
     /*Descricao*/'d',
     /*Quantidade Disponivel*/50, 
     /*Quantidade Reservada*/0, 
     /*Preco Compra*/800, 
     /*Preco Venda*/1000);
---FIM PROCEDIMENTO ATUALIZAR PRODUTO
+    
+#FIM PROCEDIMENTO ATUALIZAR PRODUTO

@@ -1,3 +1,4 @@
+#PROCEDIMENTO PARA CRIAR UM PEDIDO
 CREATE OR REPLACE PROCEDURE p_criar_pedido(
     p_fornecedor_id BIGINT,
     p_admin_id BIGINT,
@@ -15,4 +16,5 @@ BEGIN
 END;
 $$;
 
+#TESTE
 CALL p_criar_pedido(1,1,'MBway','Enviado', CURRENT_DATE, 333);
