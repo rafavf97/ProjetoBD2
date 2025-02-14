@@ -641,7 +641,8 @@ def detalhes_pedido_admin(request, pedido_id):
 def gestao_faturas_admin(request):
     #Lista todas as faturas relacionadas a pedidos
     with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM f_listar_faturas_pedidos() ORDER BY fatura_id DESC")
+        #cursor.execute("SELECT * FROM f_listar_faturas_pedidos() ORDER BY fatura_id DESC")
+        cursor.execute("SELECT * FROM f_listar_faturas_pedidos()")
         rows = cursor.fetchall()
 
     faturas = [
@@ -891,7 +892,8 @@ def cliente_encomendar(request, cliente_id):
 
 def gestao_encomendas(request):
     with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM f_listar_todas_encomendas() ORDER BY id_encomenda DESC")
+        #cursor.execute("SELECT * FROM f_listar_todas_encomendas() ORDER BY id_encomenda DESC")
+        cursor.execute("SELECT * FROM f_listar_todas_encomendas()")
         encomendas = cursor.fetchall()
 
     return render(request, "core/gestao_encomendas.html", {
