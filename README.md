@@ -28,7 +28,7 @@ No pgadmin4 criar uma nova conexão com as seguintes credênciais:
 'NOME': 'teste',  #Nome da base de dados no Aivon.io
 'USERNAME': 'avnadmin',
 'MAINTENANCE DATABASE': 'defaultdb',
-'PASSWORD': 'AVNS_dORDZbyzKyNfXhjja3C',
+'PASSWORD': ##############,
 'HOST': 'pg-grupo4-tp-bd2.d.aivencloud.com',
 'PORT': '21446'.
 
